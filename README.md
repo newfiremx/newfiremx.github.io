@@ -1,7 +1,9 @@
 # newfire.mx
 
-Sitio estático en español (raíz) e inglés (`/en/`), publicado con GitHub Pages. Diseño basado en la página anterior hecha con Aida (one.com).
+Sitio estático en español (raíz) e inglés (`/en/`), publicado con GitHub Pages en newfire.mx. Pensado para lectores mayores: letra grande, alto contraste, botones grandes.
 
-- Agregar un video: añade su ID de YouTube al inicio de la lista en `assets/content.js`.
-- Agregar un recurso: añade una fila a la lista `RES` en `build.py` y ejecuta `python3 build.py`.
-- Cambiar textos o páginas: edita `build.py` y ejecuta `python3 build.py`.
+Todo se genera con `python3 build.py`:
+
+- Agregar un video: ponlo en la lista `videos` del recurso al que pertenece en `RES` (es o en), o en `EXTRA_VIDEOS`.
+- Agregar un recurso: añade un elemento a `RES`; se crea su propia página en `recursos/<slug>/` y `en/resources/<slug>/`.
+- Formulario de contacto: pon la clave de Web3Forms en `WEB3FORMS_KEY` (vacía = abre la app de correo).

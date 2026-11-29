@@ -1,166 +1,301 @@
 # Genera todas las páginas del sitio en español (raíz) e inglés (/en/).
 # Uso: python3 build.py
-import os
+#
+# Para agregar un video: ponlo en la lista "videos" del recurso al que pertenece (ES o EN),
+# o en EXTRA_VIDEOS si no pertenece a ningún recurso. Luego ejecuta python3 build.py.
+import os, shutil, html
+
+WEB3FORMS_KEY = ""  # clave de Web3Forms; vacía = el formulario abre la app de correo
 
 T = {
  "es": dict(
-  base="", lang="es",
-  nav=[("", "Inicio"), ("nosotros/", "Nosotros"), ("recursos/", "Recursos"), ("videos/", "Videos"), ("contacto/", "Contacto")],
+  base="", nav=[("", "Inicio"), ("recursos/", "Recursos"), ("videos/", "Videos"), ("nosotros/", "Nosotros"), ("contacto/", "Contacto")],
   footer_tag="Encendiendo corazones para Cristo en Estados Unidos, México y Sudamérica.",
-  nav_h="Navegación", contact_h="Contacto", country="México", rights="© 2026 NewFire. Todos los derechos reservados.",
+  nav_h="Páginas", contact_h="Contacto", country="México", rights="© 2026 NewFire. Todos los derechos reservados.",
+  other="English", other_label="Ver esta página en inglés", skip="Saltar al contenido",
  ),
  "en": dict(
-  base="en/", lang="en",
-  nav=[("", "Home"), ("about/", "About"), ("resources/", "Resources"), ("videos/", "Videos"), ("contact/", "Contact")],
+  base="en/", nav=[("", "Home"), ("resources/", "Resources"), ("videos/", "Videos"), ("about/", "About"), ("contact/", "Contact")],
   footer_tag="Igniting hearts for Christ across the United States, Mexico, and South America.",
-  nav_h="Navigation", contact_h="Contact", country="Mexico", rights="© 2026 NewFire. All rights reserved.",
+  nav_h="Pages", contact_h="Contact", country="Mexico", rights="© 2026 NewFire. All rights reserved.",
+  other="Español", other_label="View this page in Spanish", skip="Skip to content",
  ),
 }
-PAGES = ["", "about", "resources", "videos", "contact"]  # orden igual al menú
 
-def write(lang, idx, title, desc, body):
+# ---------------- Recursos ----------------
+# Cada recurso tiene su propia página. "videos" lleva (id de YouTube, título) por idioma.
+# "ask": True = se pide por correo (estudio escrito). Sin videos y sin ask = "Próximamente".
+RES = [
+ dict(slug=("miqueas", "micah"), cat="study",
+      t=("El mensaje de Miqueas", "The Message of Micah"),
+      d=("Un recorrido por el libro del profeta Miqueas: el mundo espiritual, la justicia, la misericordia y caminar humildemente con Dios.",
+         "A journey through the book of the prophet Micah: the spiritual world, justice, mercy, and walking humbly with God."),
+      videos=dict(es=[("wcdVyfue6Hc", "El mundo espiritual conquistado por Jesucristo · Libro de Miqueas"),
+                      ("Vx83EuFEIi8", "El código secreto de Miqueas: mundo espiritual (Dios vence en el caos)"),
+                      ("TB4DDhWM-UQ", "El código secreto de Miqueas: mundo espiritual (Dios vence en el caos)")],
+                  en=[("m3xC3UVgrbA", "Spiritual World and God Conquering It All"),
+                      ("s3L2nXmnOdQ", "The Secret Code of Micah: Spiritual World (How God's Radical Mercy Conquers Chaos)")])),
+ dict(slug=("job", "job"), cat="study",
+      t=("Job: del deseo a la generosidad", "Job: From Lust to Generosity"),
+      d=("Lo que el libro de Job nos enseña sobre un corazón limpio y una vida generosa delante de Dios.",
+         "What the book of Job teaches us about a clean heart and a generous life before God."),
+      videos=dict(es=[("ORkg8CjeUPY", "Del deseo a la generosidad · Job 31:1 y 31")],
+                  en=[("QIPCyCmN9MA", "From Lust to Generosity · Job 1")])),
+ dict(slug=("el-amor-que-sobrepasa", "the-love-that-surpasses"), cat="series",
+      t=("El amor que sobrepasa todo entendimiento", "The Love That Surpasses All Understanding"),
+      d=("Serie basada en Efesios 3:19 y Lucas 15: el amor del Padre, el hijo que se fue, el hijo que se quedó y el camino de regreso a casa.",
+         "A series from Ephesians 3:19 and Luke 15: the Father's love, the son who left, the son who stayed, and the way back home."),
+      videos=dict(es=[], en=[("m3BdJZHpAIA", "Is This You? The Pathology of Resentment: The Older Son · Episode 2"),
+                             ("J91kgy2Fnpc", "The Way Back: The Final Restoration · Episode 3")])),
+ dict(slug=("salmo-23", "psalm-23"), cat="prayer",
+      t=("Salmo 23: El Pastor", "Psalm 23: The Shepherd"),
+      d=("Meditación sobre el Señor como nuestro pastor, para descansar y confiar en Él.",
+         "A meditation on the Lord as our shepherd, to rest and trust in Him."),
+      videos=dict(es=[], en=[("Dj1SEWQjtIw", "I Shall Not Fear · Psalm 23")])),
+ dict(slug=("la-biblia-a-traves-del-tiempo", "the-bible-through-time"), cat="study",
+      t=("La Biblia a través del tiempo", "The Bible Through Time"),
+      d=("Cómo llegó la Biblia hasta nuestras manos: sus idiomas, sus copias y sus traducciones.",
+         "How the Bible reached our hands: its languages, its copies, and its translations."),
+      videos=dict(es=[("byiXvPs6u4w", "La Biblia a través del tiempo")], en=[])),
+ dict(slug=("1-juan", "1-john"), cat="study", ask=True,
+      t=("La vida cristiana: 1 Juan", "The Christian Life: 1 John"),
+      d=("Estudio escrito de la primera carta de Juan sobre la comunión con Dios, el amor y la seguridad de la salvación.",
+         "A written study of John's first letter on fellowship with God, love, and the assurance of salvation."),
+      videos=dict(es=[], en=[])),
+ dict(slug=("profetas", "prophets"), cat="study", ask=True,
+      t=("Profetas: Isaías, Jeremías y Ezequiel", "Prophets: Isaiah, Jeremiah and Ezekiel"),
+      d=("Estudios escritos sobre la visión de Isaías 6, Baruc en Jeremías 45 y la gloria de Dios en Ezequiel.",
+         "Written studies on Isaiah's vision in chapter 6, Baruch in Jeremiah 45, and God's glory in Ezekiel."),
+      videos=dict(es=[], en=[])),
+ dict(slug=("bendiciones-obras-y-fe", "blessings-works-and-faith"), cat="series",
+      t=("Bendiciones, obras y fe", "Blessings, Works and Faith"),
+      d=("Serie basada en el Evangelio de Mateo sobre cómo vemos la bendición de Dios y la fe que se demuestra con obras.",
+         "A series from the Gospel of Matthew on how we see God's blessing and a faith shown by works."),
+      videos=dict(es=[], en=[])),
+ dict(slug=("nahum", "nahum"), cat="study",
+      t=("El libro de Nahúm", "The Book of Nahum"),
+      d=("La justicia de Dios y su refugio para quienes confían en Él, contados en una narración visual.",
+         "God's justice and His refuge for those who trust Him, told as a visual narrative."),
+      videos=dict(es=[], en=[])),
+ dict(slug=("senderos-de-luz", "paths-of-light"), cat="series",
+      t=("Senderos de Luz", "Paths of Light"),
+      d=("Historias de fe para toda la familia que muestran la Biblia en la vida diaria.",
+         "Faith stories for the whole family that bring the Bible into everyday life."),
+      videos=dict(es=[], en=[])),
+ dict(slug=("la-voz-que-estremece-los-huesos", "the-voice-that-shakes-the-bones"), cat="books",
+      t=("La voz que estremece los huesos", "The Voice That Shakes the Bones"),
+      d=("Novela bíblica en tres libros. Libro I: «La promesa que tardó».",
+         "A biblical novel in three books. Book I: “The Promise That Tarried”."),
+      videos=dict(es=[], en=[])),
+]
+# Videos que no pertenecen (todavía) a un recurso.
+EXTRA_VIDEOS = dict(
+ es=[("4mE70HN7BLA", "Jesucristo: amor, gracia y restauración para empezar de nuevo"),
+     ("8zQ2RMmV-6I", "Probar vs. tentar: la diferencia que cambia tu forma de ver el sufrimiento")],
+ en=[("b640pONPaxY", "Jesus Transforms Your Life: The Power of a Renewed Heart"),
+     ("8Hgq0_6ne08", "Jesus Christ Will Take You Deeper… Until He Gets You Home"),
+     ("JbKfhcb32gI", "Under Attack Since the Beginning of Time")],
+)
+# Fuera de la página (privados): AsZiwNq1xS4, Ogd8CFAMshw
+
+CATS = [("study", ("Estudios bíblicos", "Bible Studies"), ("estudios", "studies"), "📖"),
+        ("series", ("Series en video", "Video Series"), ("series", "series"), "🎬"),
+        ("prayer", ("Oración", "Prayer"), ("oracion", "prayer"), "🙏"),
+        ("books", ("Libros", "Books"), ("libros", "books"), "📚")]
+
+def i(lang): return 0 if lang == "es" else 1
+
+def status(r, lang):
+    if r["videos"][lang]: return "video"
+    if r.get("ask"): return "ask"
+    return "soon"
+
+def e(s): return html.escape(s, quote=True)
+
+# ---------------- Plantilla ----------------
+def write(lang, path_es, path_en, nav_idx, title, desc, body):
+    """path_es / path_en: ruta de la página en cada idioma, p. ej. 'recursos/miqueas/' y 'en/resources/micah/'."""
     L = T[lang]
-    slug = L["nav"][idx][0]
-    path = L["base"] + slug
+    path = path_es if lang == "es" else path_en
     up = "../" * path.count("/") or "./"
-    nav = "".join(f'<a href="{up}{L["base"]}{s}"{" aria-current=page" if i == idx else ""}>{t}</a>' for i, (s, t) in enumerate(L["nav"]))
-    es_href = up + T["es"]["nav"][idx][0]
-    en_href = up + "en/" + T["en"]["nav"][idx][0]
-    fnav = "".join(f'<li><a href="{up}{L["base"]}{s}">{t}</a></li>' for s, t in L["nav"])
-    body = body.replace("{up}", up).replace("{root}", up + L["base"])
-    html = f"""<!doctype html>
+    root = up + L["base"]
+    nav = "".join(f'<a href="{root}{s}"{" aria-current=page" if k == nav_idx else ""}>{t}</a>' for k, (s, t) in enumerate(L["nav"]))
+    other_href = up + (path_en if lang == "es" else path_es)
+    other_lang = "en" if lang == "es" else "es"
+    fnav = "".join(f'<li><a href="{root}{s}">{t}</a></li>' for s, t in L["nav"])
+    body = body.replace("{up}", up).replace("{root}", root)
+    page = f"""<!doctype html>
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
-<meta name="description" content="{desc}">
+<meta name="description" content="{e(desc)}">
 <link rel="icon" href="{up}assets/img/favicon.png">
-<link rel="alternate" hreflang="es" href="https://newfire.mx/{T['es']['nav'][idx][0]}">
-<link rel="alternate" hreflang="en" href="https://newfire.mx/en/{T['en']['nav'][idx][0]}">
+<link rel="canonical" href="https://newfire.mx/{path}">
+<link rel="alternate" hreflang="es" href="https://newfire.mx/{path_es}">
+<link rel="alternate" hreflang="en" href="https://newfire.mx/{path_en}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Nunito:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}assets/style.css">
 </head>
 <body>
+<a class="skip" href="#main">{L['skip']}</a>
 <header class="site-header"><div class="wrap bar">
-<a class="brand" href="{up}{L['base']}" aria-label="NewFire"><img src="{up}assets/img/logo.png" alt="NewFire"></a>
-<nav class="nav">{nav}</nav>
-<div class="langs"><a href="{en_href}" hreflang="en"{" aria-current=true" if lang=="en" else ""}>EN</a><a href="{es_href}" hreflang="es"{" aria-current=true" if lang=="es" else ""}>ES</a></div>
+<a class="brand" href="{root}" aria-label="NewFire"><img src="{up}assets/img/logo.png" alt="NewFire"></a>
+<a class="lang-switch" href="{other_href}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{L['other_label']}"><span aria-hidden="true">🌐</span> {L['other']}</a>
+<nav class="nav" aria-label="{L['nav_h']}">{nav}</nav>
 </div></header>
-<main>
+<main id="main">
 {body}
 </main>
 <footer class="site-footer"><div class="wrap fgrid">
 <div><div class="logo-box"><img src="{up}assets/img/logo-full.png" alt="NewFire"></div><p>{L['footer_tag']}</p></div>
-<div><h4>{L['nav_h']}</h4><ul>{fnav}</ul></div>
-<div><h4>{L['contact_h']}</h4><ul><li>{L['country']}</li><li><a href="mailto:info@newfire.mx">info@newfire.mx</a></li></ul></div>
+<div><h2 class="fh">{L['nav_h']}</h2><ul>{fnav}</ul></div>
+<div><h2 class="fh">{L['contact_h']}</h2><ul><li>{L['country']}</li><li><a href="mailto:info@newfire.mx">info@newfire.mx</a></li></ul></div>
 </div><div class="copy">{L['rights']}</div></footer>
-<script src="{up}assets/content.js"></script>
 <script src="{up}assets/site.js"></script>
 </body>
 </html>
 """
     os.makedirs(path or ".", exist_ok=True)
     with open(os.path.join(path, "index.html"), "w", encoding="utf-8") as f:
-        f.write(html)
+        f.write(page)
 
-def cards(items, link, more):
-    return "".join(f'<div class="card"><div class="icon" aria-hidden="true">{i}</div><h3>{h}</h3><p>{p}</p><a class="more" href="{link}">{more} →</a></div>' for i, h, p in items)
-
-# ---------------- Recursos (contenido real de NEWFIRE) ----------------
-# (categoría, formato, título ES, texto ES, título EN, texto EN, tipo) tipo: video | solicitar
-RES = [
- ("study", "Video", "Bendiciones, obras y fe", "Serie basada en el Evangelio de Mateo sobre cómo vemos la bendición de Dios y la fe que se demuestra con obras.",
-  "Blessings, Works and Faith", "A series from the Gospel of Matthew on how we see God's blessing and a faith shown by works.", "video"),
- ("study", "Video", "El mensaje de Miqueas", "Un recorrido por el libro del profeta Miqueas: justicia, misericordia y humildad delante de Dios.",
-  "The Message of Micah", "A journey through the book of the prophet Micah: justice, mercy, and walking humbly with God.", "video"),
- ("study", "Video", "El libro de Nahúm", "La justicia de Dios y su refugio para quienes confían en Él, contados en una narración visual.",
-  "The Book of Nahum", "God's justice and His refuge for those who trust Him, told as a visual narrative.", "video"),
- ("study", "PDF", "La vida cristiana: 1 Juan", "Estudio de la primera carta de Juan sobre la comunión con Dios, el amor y la seguridad de la salvación.",
-  "The Christian Life: 1 John", "A study of John's first letter on fellowship with God, love, and the assurance of salvation.", "solicitar"),
- ("study", "PDF", "Profetas: Isaías, Jeremías y Ezequiel", "Estudios sobre la visión de Isaías 6, Baruc en Jeremías 45 y la gloria de Dios en Ezequiel.",
-  "Prophets: Isaiah, Jeremiah and Ezekiel", "Studies on Isaiah's vision in chapter 6, Baruch in Jeremiah 45, and God's glory in Ezekiel.", "solicitar"),
- ("series", "Serie en video", "Senderos de Luz", "Historias de fe para toda la familia que muestran la Biblia en la vida diaria.",
-  "Paths of Light", "Faith stories for the whole family that bring the Bible into everyday life.", "video"),
- ("prayer", "Video", "Jesucristo te espera", "Una invitación a volver a casa y encontrar en Jesús perdón y una vida nueva.",
-  "Jesus Christ Is Waiting", "An invitation to come home and find forgiveness and new life in Jesus.", "video"),
- ("prayer", "Video", "Salmo 23: El Pastor", "Meditación sobre el Señor como nuestro pastor, para descansar y confiar en Él.",
-  "Psalm 23: The Shepherd", "A meditation on the Lord as our shepherd, to rest and trust in Him.", "video"),
- ("novel", "Novela", "La voz que estremece los huesos", "Novela bíblica en tres libros. Libro I: «La promesa que tardó». Próximamente.",
-  "The Voice That Shakes the Bones", "A biblical novel in three books. Book I: “The Promise That Tarried”. Coming soon.", "solicitar"),
-]
-CATS = {"es": [("all", "Todos"), ("study", "Estudio bíblico"), ("series", "Series"), ("prayer", "Oración"), ("novel", "Novelas")],
-        "en": [("all", "All"), ("study", "Bible Study"), ("series", "Series"), ("prayer", "Prayer"), ("novel", "Novels")]}
-FMT_EN = {"Video": "Video", "PDF": "PDF", "Serie en video": "Video series", "Novela": "Novel"}
-
-def resources(lang):
-    names = dict(CATS[lang])
-    chips = "".join(f'<button class="chip" type="button" data-cat="{k}" aria-pressed="{"true" if k=="all" else "false"}">{v}</button>' for k, v in CATS[lang])
-    out = []
-    for cat, fmt, tes, pes, ten, pen, kind in RES:
-        t, p = (tes, pes) if lang == "es" else (ten, pen)
-        f = fmt if lang == "es" else FMT_EN[fmt]
-        if kind == "video":
-            btn = f'<a class="btn btn-flame" href="{{root}}videos/">{"Ver videos" if lang=="es" else "Watch"}</a>'
-            foot = "Gratis" if lang == "es" else "Free"
-        else:
-            page = "contacto/" if lang == "es" else "contact/"
-            btn = f'<a class="btn btn-flame" href="{{root}}{page}?asunto=resources">{"Solicitar" if lang=="es" else "Request"}</a>'
-            foot = "Por correo" if lang == "es" else "By email"
-        out.append(f'<article class="card res" data-cat="{cat}"><div class="tags"><span class="tag">{names[cat]}</span><span class="fmt">{f}</span></div><h3>{t}</h3><p>{p}</p><div class="foot"><span>{foot}</span>{btn}</div></article>')
-    return f'<div class="chips" role="group">{chips}</div><div class="grid-3">{"".join(out)}</div>'
-
+# ---------------- Piezas ----------------
 def hero(img, eyebrow, h1, p, extra="", page=True):
     return f'<section class="hero{" page" if page else ""}" style="background-image:url({{up}}assets/img/{img})"><div class="wrap"><div class="hero-inner"><p class="eyebrow">{eyebrow}</p><h1>{h1}</h1><p>{p}</p>{extra}</div></div></section>'
 
 def verse(q, ref, light=False):
     return f'<section class="verse {"light" if light else "band on-dark"}"><div class="wrap"><blockquote>{q}<cite>{ref}</cite></blockquote></div></section>'
 
+def player(vid, title, lang, big=False):
+    es = lang == "es"
+    play = "Reproducir video" if es else "Play video"
+    yt = "Abrir en YouTube" if es else "Open on YouTube"
+    return (f'<figure class="vcard{" big" if big else ""}"><figcaption>{e(title)}</figcaption>'
+            f'<div class="video" data-id="{vid}" data-title="{e(title)}">'
+            f'<button type="button" style="background-image:url(https://i.ytimg.com/vi/{vid}/hqdefault.jpg)">'
+            f'<span class="play"><span aria-hidden="true">▶</span> {play}</span></button></div>'
+            f'<a class="yt" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">{yt} ↗</a></figure>')
+
+def res_path(r, lang):
+    return ("recursos/" + r["slug"][0] + "/") if lang == "es" else ("en/resources/" + r["slug"][1] + "/")
+
+def res_card(r, lang):
+    es = lang == "es"
+    st = status(r, lang)
+    n = len(r["videos"][lang])
+    label = {"video": (f"Ver {'el video' if n == 1 else f'los {n} videos'}" if es else f"Watch {'the video' if n == 1 else f'the {n} videos'}"),
+             "ask": "Pedir este estudio" if es else "Request this study",
+             "soon": "Ver detalles" if es else "See details"}[st]
+    badge = {"video": (f"▶ {n} video{'s' if n > 1 else ''}"),
+             "ask": "✉ " + ("Por correo" if es else "By email"),
+             "soon": "Próximamente" if es else "Coming soon"}[st]
+    href = "{root}" + ("recursos/" if es else "resources/") + r["slug"][i(lang)] + "/"
+    return (f'<a class="card res" href="{href}"><span class="badge-s st-{st}">{badge}</span>'
+            f'<h3>{r["t"][i(lang)]}</h3><p>{r["d"][i(lang)]}</p><span class="btn btn-flame">{label} →</span></a>')
+
+def big_btn(href, text, kind="flame"):
+    return f'<a class="btn btn-{kind}" href="{href}">{text}</a>'
+
+# ---------------- Páginas ----------------
 for lang in ("es", "en"):
     es = lang == "es"
     R = "{root}"
-    res_slug, about_slug, contact_slug = (("recursos/", "nosotros/", "contacto/") if es else ("resources/", "about/", "contact/"))
+    L = T[lang]
+    res_s, vid_s, about_s, contact_s = [s for s, _ in L["nav"][1:]]
+    ready = [r for r in RES if status(r, lang) != "soon"]
+    soon = [r for r in RES if status(r, lang) == "soon"]
 
     # ---------- Inicio / Home ----------
-    cat_items = [
-     ("📖", "Estudios bíblicos" if es else "Bible Studies", "Guías profundas para conocer la Palabra de Dios, desde la fe básica hasta la teología avanzada." if es else "In-depth guides for knowing the Word of God, from foundational faith to advanced theology."),
-     ("🎵", "Música de adoración" if es else "Worship Music", "Letras, partituras y recursos de adoración para enriquecer tu tiempo de oración y alabanza." if es else "Lyrics, sheet music, and worship resources to enrich your time of prayer and praise."),
-     ("🙏", "Guías de oración" if es else "Prayer Guides", "Planes devocionales y modelos de oración para fortalecer tu vida espiritual y tu relación con Dios." if es else "Devotional plans and prayer models to strengthen your spiritual life and relationship with God."),
-     ("👨‍👩‍👧", "Familia y fe" if es else "Family and Faith", "Recursos para familias: devocionales, actividades y materiales para crecer juntos en la fe." if es else "Resources for families: devotionals, activities, and materials to grow together in faith."),
-     ("✝️", "Evangelismo" if es else "Evangelism", "Herramientas prácticas para compartir el Evangelio con tu comunidad, familia y amigos." if es else "Practical tools for sharing the Gospel with your community, family, and friends."),
-     ("🌱", "Discipulado" if es else "Discipleship", "Materiales para el crecimiento espiritual y la formación de nuevos creyentes en la fe cristiana." if es else "Materials for spiritual growth and the formation of new believers in the Christian faith."),
+    tiles = [
+     ("▶", "Ver videos" if es else "Watch videos", "Enseñanzas bíblicas en video." if es else "Bible teachings on video.", R + vid_s),
+     ("📖", "Estudiar la Biblia" if es else "Study the Bible", "Estudios libro por libro." if es else "Studies book by book.", R + res_s + "#" + ("estudios" if es else "studies")),
+     ("🙏", "Orar" if es else "Pray", "Oraciones y meditaciones." if es else "Prayers and meditations.", R + res_s + "#" + ("oracion" if es else "prayer")),
+     ("✉", "Escribirnos" if es else "Write to us", "Pide oración o un estudio." if es else "Ask for prayer or a study.", R + contact_s),
     ]
+    tiles_html = "".join(f'<a class="tile" href="{h}"><span class="ti" aria-hidden="true">{ic}</span><span class="tt">{t}</span><span class="td">{d}</span></a>' for ic, t, d, h in tiles)
+    feat = [r for r in RES if status(r, lang) == "video"][:3]
+    latest = [v for r in RES for v in r["videos"][lang]][:2]
     home = hero("hero-home.jpg",
         "Bienvenidos a NewFire México" if es else "Welcome to NewFire",
         ("Encendiendo Corazones <em>para Cristo</em>" if es else "Setting Hearts on Fire <em>for Christ</em>"),
-        ("Recursos cristianos en español e inglés para equipar, inspirar y transformar vidas en los Estados Unidos, México, Sudamérica y el Mundo." if es else
-         "Free Christian resources in English and Spanish to equip, inspire, and transform lives across the United States, Mexico, South America, and the World."),
-        f'<div class="actions"><a class="btn btn-flame" href="{R}{res_slug}">{"Explorar Recursos" if es else "Explore Resources"}</a><a class="link-under" href="#mision">{"Conoce nuestra misión" if es else "Learn about our mission"}</a></div>', page=False)
+        ("Estudios bíblicos, videos y oraciones gratis, en español e inglés." if es else "Free Bible studies, videos, and prayers in English and Spanish."),
+        f'<div class="actions">{big_btn(R + vid_s, ("▶ Ver los videos" if es else "▶ Watch the videos"))}{big_btn(R + res_s, ("Ver los recursos" if es else "See the resources"), "light")}</div>', page=False)
+    home += f'''<section class="tiles-sec"><div class="wrap"><h2 class="center">{"¿Qué quieres hacer hoy?" if es else "What would you like to do today?"}</h2>
+<div class="tiles">{tiles_html}</div></div></section>'''
     home += verse("“Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.”" if es else
                   "“For I know the plans I have for you,” declares the Lord, “plans to prosper you and not to harm you, plans to give you hope and a future.”",
                   "Jeremías 29:11" if es else "Jeremiah 29:11")
-    home += f'''<section id="mision"><div class="wrap split">
-<div class="photo"><img src="{{up}}assets/img/mission.jpg" alt="" loading="lazy"><span class="badge">▲ {"Desde 2020" if es else "Est. 2020"}</span></div>
+    home += f'''<section class="alt"><div class="wrap"><h2 class="center">{"Recursos destacados" if es else "Featured resources"}</h2>
+<p class="lead center">{"Toca uno para ver sus videos." if es else "Tap one to watch its videos."}</p>
+<div class="grid-3">{"".join(res_card(r, lang) for r in feat)}</div>
+<p class="center more-row">{big_btn(R + res_s, ("Ver todos los recursos →" if es else "See all resources →"), "outline")}</p></div></section>
+<section><div class="wrap"><h2 class="center">{"Videos recientes" if es else "Latest videos"}</h2>
+<div class="vgrid two">{"".join(player(v, t, lang) for v, t in latest)}</div>
+<p class="center more-row">{big_btn(R + vid_s, ("Ver todos los videos →" if es else "See all videos →"), "outline")}</p></div></section>
+<section class="band on-dark"><div class="wrap split">
+<div class="photo"><img src="{{up}}assets/img/mission.jpg" alt="" loading="lazy"></div>
 <div><p class="eyebrow">{"Nuestra misión" if es else "Our mission"}</p><h2>{"Un fuego nuevo para las Américas" if es else "A new fire for the Americas"}</h2>
-<p>{"NewFire nació con un propósito claro: llevar recursos cristianos de calidad a cada hogar, iglesia y corazón en Estados Unidos, México y Sudamérica. Creemos que la Palabra de Dios tiene el poder de transformar vidas." if es else "NewFire was born with one clear purpose: to bring quality Christian resources to every home, church, and heart across the United States, Mexico, and South America. We believe the Word of God has the power to transform lives."}</p>
-<p>{"Desde estudios bíblicos hasta materiales de evangelismo, todo lo que encuentras aquí ha sido preparado con oración y amor, para que crezcas en tu fe y la compartas con otros." if es else "From Bible studies to evangelism materials, everything you find here has been prepared with prayer and love, so that you can grow in your faith and share it with others."}</p>
-<p style="margin-top:30px"><a class="btn btn-flame" href="{R}{about_slug}">{"Conoce más de nosotros" if es else "Learn more about us"}</a></p></div>
-</div></section>
-<section class="alt"><div class="wrap center"><h2>{"Todo lo que necesitas para crecer en la fe" if es else "Everything you need to grow in faith"}</h2>
-<p class="lead">{"Materiales diseñados para apoyar tu vida espiritual, tu iglesia y tu familia." if es else "Materials designed to support your spiritual life, your church, and your family."}</p>
-<div class="grid-3" style="text-align:left">{cards(cat_items, R + res_slug, "Ver recursos" if es else "View resources")}</div>
-<p style="margin-top:48px"><a class="btn btn-flame" href="{R}{res_slug}">{"Ver todos los recursos" if es else "View all resources"}</a></p></div></section>
-<section><div class="wrap center"><p class="eyebrow">{"Videos" if es else "Videos"}</p><h2>{"Videos recientes" if es else "Latest videos"}</h2>
-<div class="vgrid" data-videos="6"></div><p style="margin-top:44px"><a class="btn btn-outline" href="{R}videos/">{"Ver todos los videos" if es else "See all videos"}</a></p></div></section>
-<section class="photo-band" style="background-image:url({{up}}assets/img/community.jpg)"><div class="wrap"><h2>{"Únete a la comunidad NewFire" if es else "Join the NewFire community"}</h2>
-<p>{"Miles de creyentes en Estados Unidos, México y Sudamérica creciendo juntos en la fe." if es else "Thousands of believers across the United States, Mexico, and South America growing together in faith."}</p>
-<a class="btn btn-gold" href="{R}{contact_slug}">{"Contáctanos hoy" if es else "Contact us today"}</a></div></section>
-<section class="band on-dark center"><div class="wrap"><div class="flame-mark" aria-hidden="true">▲</div><h2>{"¿Listo para encender tu fe?" if es else "Ready to ignite your faith?"}</h2>
-<p class="lead" style="margin-bottom:32px">{"Descubre todos nuestros recursos o ponte en contacto con nuestro equipo." if es else "Discover all our resources or get in touch with our team."}</p>
-<div class="actions" style="justify-content:center"><a class="btn btn-flame" href="{R}{res_slug}">{"Ver Recursos" if es else "View Resources"}</a><a class="btn btn-outline" href="{R}{contact_slug}">{"Contáctanos" if es else "Contact Us"}</a></div></div></section>'''
-    write(lang, 0, "NewFire México – Recursos cristianos" if es else "NewFire – Free Christian Resources",
-          "Recursos cristianos gratuitos en español e inglés." if es else "Free Christian resources in English and Spanish.", home)
+<p>{"Llevar recursos cristianos de calidad a cada hogar, iglesia y corazón en Estados Unidos, México y Sudamérica. Todo lo que encuentras aquí ha sido preparado con oración y amor, para que crezcas en tu fe y la compartas." if es else "To bring quality Christian resources to every home, church, and heart across the United States, Mexico, and South America. Everything here has been prepared with prayer and love, so you can grow in your faith and share it."}</p>
+<p class="more-row">{big_btn(R + about_s, ("Conoce más de nosotros" if es else "Learn more about us"), "gold")}</p></div>
+</div></section>'''
+    write(lang, "", "en/", 0, "NewFire México – Recursos cristianos" if es else "NewFire – Free Christian Resources",
+          "Estudios bíblicos, videos y oraciones gratis en español e inglés." if es else "Free Bible studies, videos, and prayers in English and Spanish.", home)
+
+    # ---------- Recursos / Resources ----------
+    jump = "".join(f'<a class="jump" href="#{a[i(lang)]}"><span aria-hidden="true">{ic}</span> {n[i(lang)]}</a>'
+                   for k, n, a, ic in CATS if any(r["cat"] == k for r in ready))
+    secs = ""
+    for k, n, a, ic in CATS:
+        items = [r for r in ready if r["cat"] == k]
+        if not items: continue
+        secs += f'<section class="res-sec" id="{a[i(lang)]}"><div class="wrap"><h2><span aria-hidden="true">{ic}</span> {n[i(lang)]}</h2><div class="grid-3">{"".join(res_card(r, lang) for r in items)}</div></div></section>'
+    if soon:
+        secs += f'''<section class="res-sec alt" id="{"proximamente" if es else "coming-soon"}"><div class="wrap"><h2>{"Próximamente" if es else "Coming soon"}</h2>
+<p class="lead">{"Estamos preparando estos recursos para la página." if es else "We are getting these resources ready for the site."}</p>
+<ul class="soon">{"".join(f'<li><a href="{R}{res_s}{r["slug"][i(lang)]}/">{r["t"][i(lang)]}</a></li>' for r in soon)}</ul></div></section>'''
+    resp = hero("hero-resources.jpg", "Biblioteca" if es else "Library", "Recursos gratuitos" if es else "Free Resources",
+                "Toca un recurso para abrirlo. Cada uno tiene su propia página con sus videos." if es else "Tap a resource to open it. Each one has its own page with its videos.")
+    resp += f'<nav class="jumps wrap" aria-label="{"Secciones" if es else "Sections"}">{jump}</nav>' + secs
+    write(lang, "recursos/", "en/resources/", 1, "Recursos – NewFire" if es else "Resources – NewFire",
+          "Recursos cristianos gratuitos." if es else "Free Christian resources.", resp)
+
+    # ---------- Página de cada recurso ----------
+    back = f'<a class="back" href="{R}{res_s}">← {"Todos los recursos" if es else "All resources"}</a>'
+    for r in RES:
+        st = status(r, lang)
+        cat = next(c for c in CATS if c[0] == r["cat"])
+        vids = r["videos"][lang]
+        body = f'<section class="detail"><div class="wrap narrow">{back}<p class="eyebrow">{cat[1][i(lang)]}</p><h1>{r["t"][i(lang)]}</h1><p class="intro">{r["d"][i(lang)]}</p>'
+        if st == "video":
+            if len(vids) > 1:
+                body += f'<p class="hint">{"Este recurso tiene" if es else "This resource has"} {len(vids)} videos. {"Toca el que quieras ver." if es else "Tap the one you want to watch."}</p>'
+            body += "".join(player(v, t, lang, big=True) for v, t in vids)
+        elif st == "ask":
+            body += (f'<div class="notice"><p>{"Este es un estudio escrito. Escríbenos y con gusto te lo enviamos por correo, sin costo." if es else "This is a written study. Write to us and we will gladly send it to you by email, free of charge."}</p>'
+                     f'{big_btn(R + contact_s + "?asunto=resources", ("✉ Pedir este estudio" if es else "✉ Request this study"))}</div>')
+        else:
+            body += (f'<div class="notice"><p>{"Estamos preparando este recurso para la página. Muy pronto lo verás aquí." if es else "We are getting this resource ready for the site. You will see it here very soon."}</p>'
+                     f'{big_btn(R + vid_s, ("▶ Mientras tanto, ver otros videos" if es else "▶ Meanwhile, watch other videos"))}</div>')
+        body += f'<p class="more-row">{back}</p></div></section>'
+        write(lang, res_path(r, "es"), res_path(r, "en"), 1, f'{r["t"][i(lang)]} – NewFire', r["d"][i(lang)], body)
+
+    # ---------- Videos ----------
+    vid = hero("hero-home.jpg", "NewFire TV", "Videos",
+               "Toca un video para verlo aquí mismo. Están ordenados por tema." if es else "Tap a video to watch it right here. They are grouped by topic.")
+    groups = ""
+    for r in RES:
+        vs = r["videos"][lang]
+        if not vs: continue
+        groups += (f'<section class="vgroup"><div class="wrap"><div class="vhead"><h2>{r["t"][i(lang)]}</h2>'
+                   f'<a class="more" href="{R}{res_s}{r["slug"][i(lang)]}/">{"Ver este recurso" if es else "Open this resource"} →</a></div>'
+                   f'<div class="vgrid two">{"".join(player(v, t, lang) for v, t in vs)}</div></div></section>')
+    if EXTRA_VIDEOS[lang]:
+        groups += (f'<section class="vgroup"><div class="wrap"><div class="vhead"><h2>{"Más enseñanzas" if es else "More teachings"}</h2></div>'
+                   f'<div class="vgrid two">{"".join(player(v, t, lang) for v, t in EXTRA_VIDEOS[lang])}</div></div></section>')
+    write(lang, "videos/", "en/videos/", 2, "Videos – NewFire", "Videos de NewFire." if es else "NewFire videos.", vid + groups)
 
     # ---------- Nosotros / About ----------
     vals = [("▲", "La Palabra de Dios" if es else "The Word of God", "Creemos que la Biblia es la Palabra inspirada de Dios, la autoridad final para la fe y la vida cristiana." if es else "We believe the Bible is the inspired Word of God, the ultimate authority for faith and Christian life."),
@@ -175,51 +310,37 @@ for lang in ("es", "en"):
 <p>{"Hoy compartimos estudios bíblicos, series en video, oraciones y novelas bíblicas en español e inglés, para que la Palabra llegue a más personas." if es else "Today we share Bible studies, video series, prayers, and biblical novels in Spanish and English, so the Word can reach more people."}</p></div>
 <div class="photo"><img src="{{up}}assets/img/mission.jpg" alt="" loading="lazy"></div></div></section>
 <section class="band on-dark center"><div class="wrap"><p class="eyebrow">{"Nuestra misión" if es else "Our mission"}</p>
-<blockquote style="margin:0 auto 22px;max-width:780px;font:italic 600 clamp(26px,3.4vw,40px)/1.25 var(--display);color:#fbf1e6">{"Equipar al pueblo de Dios en Estados Unidos, México y Sudamérica con recursos que transforman vidas." if es else "To equip the people of God across the United States, Mexico, and South America with resources that transform lives."}</blockquote>
-<p class="lead">{"Cada recurso que creamos, cada guía que publicamos y cada comunidad que formamos tiene un solo propósito: que más personas conozcan, amen y sirvan a Jesucristo." if es else "Every resource we create, every guide we publish, and every community we form has one single purpose: that more people across the United States, Mexico, and South America come to know, love, and serve Jesus Christ."}</p></div></section>
+<blockquote class="mission-q">{"Equipar al pueblo de Dios en Estados Unidos, México y Sudamérica con recursos que transforman vidas." if es else "To equip the people of God across the United States, Mexico, and South America with resources that transform lives."}</blockquote>
+<p class="lead">{"Cada recurso que creamos tiene un solo propósito: que más personas conozcan, amen y sirvan a Jesucristo." if es else "Every resource we create has one single purpose: that more people come to know, love, and serve Jesus Christ."}</p></div></section>
 <section class="alt"><div class="wrap center"><p class="eyebrow">{"Lo que nos mueve" if es else "What drives us"}</p><h2>{"Nuestros valores" if es else "Our Values"}</h2>
-<div class="grid-4">{"".join(f'<div class="card value"><div class="icon" aria-hidden="true">{i}</div><h3>{h}</h3><p>{p}</p></div>' for i,h,p in vals)}</div></div></section>
-<section class="band on-dark center"><div class="wrap"><h2>{"¿Quieres ser parte?" if es else "Want to be part of it?"}</h2>
-<p class="lead" style="margin-bottom:30px">{"Hay un lugar para ti en la familia NewFire. Juntos podemos encender más vidas para Cristo." if es else "There is a place for you in the NewFire family. Together we can ignite more lives for Christ."}</p>
-<a class="btn btn-flame" href="{R}{contact_slug}">{"Contáctanos" if es else "Contact Us"}</a></div></section>'''
-    write(lang, 1, "Nosotros – NewFire" if es else "About – NewFire", "Quiénes somos." if es else "Who we are.", about)
-
-    # ---------- Recursos / Resources ----------
-    resp = hero("hero-resources.jpg", "Biblioteca" if es else "Library", "Recursos gratuitos" if es else "Free Resources",
-                "Materiales bíblicos, de oración y discipulado para equiparte a ti, a tu familia y a tu iglesia." if es else "Biblical, prayer, and discipleship materials to equip you, your family, and your church.")
-    resp += f'<section><div class="wrap">{resources(lang)}</div></section>'
-    resp += verse("“Toda la Escritura es inspirada por Dios, y útil para enseñar, para redargüir, para corregir, para instruir en justicia.”" if es else
-                  "“All Scripture is God-breathed and is useful for teaching, rebuking, correcting and training in righteousness.”",
-                  "2 Timoteo 3:16" if es else "2 Timothy 3:16", light=True)
-    write(lang, 2, "Recursos – NewFire" if es else "Resources – NewFire", "Recursos cristianos gratuitos." if es else "Free Christian resources.", resp)
-
-    # ---------- Videos ----------
-    vid = hero("hero-home.jpg", "NewFire TV", "Videos",
-               "Enseñanzas bíblicas, series y reflexiones para fortalecer tu fe. Míralos y compártelos." if es else "Bible teachings, series, and reflections to strengthen your faith. Watch and share them.")
-    vid += '<section><div class="wrap"><div class="vgrid" data-videos></div></div></section>'
-    write(lang, 3, "Videos – NewFire", "Videos de NewFire." if es else "NewFire videos.", vid)
+<div class="grid-4">{"".join(f'<div class="card value"><div class="icon" aria-hidden="true">{ic}</div><h3>{h}</h3><p>{p}</p></div>' for ic,h,p in vals)}</div></div></section>
+<section class="center"><div class="wrap"><h2>{"¿Quieres ser parte?" if es else "Want to be part of it?"}</h2>
+<p class="lead">{"Hay un lugar para ti en la familia NewFire." if es else "There is a place for you in the NewFire family."}</p>
+<p class="more-row">{big_btn(R + contact_s, ("✉ Escríbenos" if es else "✉ Write to us"))}</p></div></section>'''
+    write(lang, "nosotros/", "en/about/", 3, "Nosotros – NewFire" if es else "About – NewFire", "Quiénes somos." if es else "Who we are.", about)
 
     # ---------- Contacto / Contact ----------
-    opts = [("resources", "Recursos" if es else "Resources"), ("prayer", "Petición de oración" if es else "Prayer request"),
+    opts = [("resources", "Pedir un recurso o estudio" if es else "Request a resource or study"), ("prayer", "Petición de oración" if es else "Prayer request"),
             ("join", "Quiero unirme a NewFire" if es else "I want to join NewFire"), ("other", "Otro" if es else "Other")]
     con = hero("hero-contact.jpg", "Escríbenos" if es else "Write to us", "Contáctanos" if es else "Contact Us",
-               "¿Tienes una pregunta, necesitas oración o quieres unirte a NewFire? Aquí estamos." if es else "Have a question, need prayer, or want to join NewFire? We are here.")
+               "¿Tienes una pregunta, necesitas oración o quieres un estudio? Aquí estamos." if es else "Have a question, need prayer, or want a study? We are here.")
+    note = (("Al tocar «Enviar mensaje», tu mensaje nos llega directo. No se abre ninguna otra aplicación." if es else "When you tap “Send message”, your message comes straight to us. No other app opens.")
+            if WEB3FORMS_KEY else
+            ("Al tocar «Enviar mensaje» se abrirá tu correo con el mensaje listo. También puedes escribirnos directo a info@newfire.mx." if es else "When you tap “Send message” your email app will open with the message ready. You can also write to info@newfire.mx."))
     con += f'''<section><div class="wrap contact-grid">
 <div><h2>{"Estamos aquí para ti" if es else "We are here for you"}</h2>
-<p>{"Ya sea que busques recursos, necesites oración o quieras unirte a nuestro equipo, nos encanta saber de ti." if es else "Whether you are looking for resources, need prayer, or want to join our team, we love hearing from you."}</p>
-<ul class="info">
-<li><span class="ico" aria-hidden="true">📍</span><span class="lbl">{"Ubicación" if es else "Location"}</span><span class="val">{"Ciudad de México, México" if es else "Mexico City, Mexico"}</span></li>
-<li><span class="ico" aria-hidden="true">💌</span><span class="lbl">{"Correo" if es else "Email"}</span><span class="val"><a href="mailto:info@newfire.mx">info@newfire.mx</a></span></li>
-<li><span class="ico" aria-hidden="true">🕒</span><span class="lbl">{"Horario" if es else "Response hours"}</span><span class="val">{"Siempre estamos disponibles,<br><em>si el enemigo no descansa, nosotros tampoco.</em>" if es else "We are always open,<br><em>if the enemy doesn't rest, neither should we.</em>"}</span></li>
-</ul>
+<p>{"Puedes escribirnos con el formulario o directo a nuestro correo." if es else "You can write to us with the form or directly to our email."}</p>
+<p class="mail-big"><span aria-hidden="true">✉</span> <a href="mailto:info@newfire.mx">info@newfire.mx</a></p>
 <div class="side-quote">{"“Clama a mí, y yo te responderé, y te enseñaré cosas grandes y ocultas que tú no conoces.”" if es else "“Call to me and I will answer you and tell you great and unsearchable things you do not know.”"}<cite>{"Jeremías 33:3" if es else "Jeremiah 33:3"}</cite></div></div>
-<form class="form"><h3 style="font-size:26px;margin-bottom:26px">{"Envíanos un mensaje" if es else "Send us a message"}</h3>
-<div class="row"><div class="f"><label for="fullname">{"Nombre completo" if es else "Full name"} *</label><input id="fullname" name="fullname" required placeholder="{"Tu nombre" if es else "Your name"}"></div>
-<div class="f"><label for="email">{"Correo electrónico" if es else "Email address"} *</label><input id="email" name="email" type="email" required placeholder="{"tu@correo.com" if es else "you@email.com"}"></div></div>
-<div class="row"><div class="f"><label for="phone">{"Teléfono" if es else "Phone"} <small>({"opcional" if es else "optional"})</small></label><input id="phone" name="phone" type="tel" placeholder="+52 55 0000 0000"></div>
-<div class="f"><label for="subject">{"Asunto" if es else "Subject"} *</label><select id="subject" name="subject" required>{"".join(f'<option value="{v}">{t}</option>' for v,t in opts)}</select></div></div>
-<div class="f"><label for="message">{"Mensaje" if es else "Message"} *</label><textarea id="message" name="message" required placeholder="{"¿Cómo podemos ayudarte?" if es else "How can we help you?"}"></textarea></div>
+<form class="form" data-key="{WEB3FORMS_KEY}" data-ok="{"¡Gracias! Recibimos tu mensaje y te responderemos pronto." if es else "Thank you! We received your message and will reply soon."}" data-err="{"No se pudo enviar. Por favor escríbenos a info@newfire.mx." if es else "It could not be sent. Please write to info@newfire.mx."}">
+<h2 class="form-h">{"Envíanos un mensaje" if es else "Send us a message"}</h2>
+<div class="f"><label for="fullname">{"Tu nombre" if es else "Your name"}</label><input id="fullname" name="fullname" required autocomplete="name"></div>
+<div class="f"><label for="email">{"Tu correo electrónico" if es else "Your email"}</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+<div class="f"><label for="phone">{"Tu teléfono" if es else "Your phone"} <small>({"si quieres" if es else "optional"})</small></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+<div class="f"><label for="subject">{"¿Sobre qué nos escribes?" if es else "What is it about?"}</label><select id="subject" name="subject" required>{"".join(f'<option value="{v}">{t}</option>' for v,t in opts)}</select></div>
+<div class="f"><label for="message">{"Tu mensaje" if es else "Your message"}</label><textarea id="message" name="message" required></textarea></div>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn btn-flame" type="submit">{"Enviar mensaje" if es else "Send message"}</button>
-<p class="note">{"Se abrirá tu aplicación de correo con el mensaje listo para enviar a info@newfire.mx." if es else "Your email app will open with the message ready to send to info@newfire.mx."}</p></form>
+<p class="note" role="status">{note}</p></form>
 </div></section>'''
-    write(lang, 4, "Contacto – NewFire" if es else "Contact – NewFire", "Contáctanos." if es else "Contact us.", con)
+    write(lang, "contacto/", "en/contact/", 4, "Contacto – NewFire" if es else "Contact – NewFire", "Contáctanos." if es else "Contact us.", con)
