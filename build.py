@@ -28,7 +28,7 @@ T = {
 # "ask": True = se pide por correo (estudio escrito). Sin videos y sin ask = "Próximamente".
 RES = [
  dict(slug=("como-leer-la-biblia", "how-to-read-the-bible"), cat="study",
-      t=("Cómo leer la Biblia", "How to Read the Bible"),
+      t=("Una forma de cómo leer la Biblia", "One Way to Read the Bible"),
       d=("Estudio bíblico 1 de NEWFIRE: tres preguntas sencillas para leer cualquier pasaje, practicando con Mateo 11:28-30.",
          "NEWFIRE Bible Study 1: three simple questions to read any passage, practicing with Matthew 11:28-30."),
       files=dict(es="estudio-biblico-1-como-leer-la-biblia", en="bible-study-1-how-to-read-the-bible"),
