@@ -261,3 +261,8 @@ section{padding-block:80px}
 .btn-spotify{background:#1DB954;color:#000}
 .btn-spotify:hover{background:#1aa34a;color:#000}
 .btn-spotify .waves{width:28px;height:28px;flex:none;fill:none;stroke:#000;stroke-width:2.6;stroke-linecap:round}
+
+.badge-s.st-files{background:#f3e7d9;color:#7a3b12}
+.dl-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px}
+.notice .dl-help{font-size:19px;color:var(--muted);margin-top:16px}
+@media (max-width:560px){.dl-row .btn{width:100%}}
