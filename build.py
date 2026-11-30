@@ -27,6 +27,12 @@ T = {
 # Cada recurso tiene su propia página. "videos" lleva (id de YouTube, título) por idioma.
 # "ask": True = se pide por correo (estudio escrito). Sin videos y sin ask = "Próximamente".
 RES = [
+ dict(slug=("como-leer-la-biblia", "how-to-read-the-bible"), cat="study",
+      t=("Cómo leer la Biblia", "How to Read the Bible"),
+      d=("Estudio bíblico 1 de NEWFIRE: tres preguntas sencillas para leer cualquier pasaje, practicando con Mateo 11:28-30.",
+         "NEWFIRE Bible Study 1: three simple questions to read any passage, practicing with Matthew 11:28-30."),
+      files=dict(es="estudio-biblico-1-como-leer-la-biblia", en="bible-study-1-how-to-read-the-bible"),
+      videos=dict(es=[], en=[])),
  dict(slug=("miqueas", "micah"), cat="study",
       t=("El mensaje de Miqueas", "The Message of Micah"),
       d=("Un recorrido por el libro del profeta Miqueas: el mundo espiritual, la justicia, la misericordia y caminar humildemente con Dios.",
@@ -262,6 +268,7 @@ def i(lang): return 0 if lang == "es" else 1
 def status(r, lang):
     if r.get("book"): return "book"
     if r["videos"][lang]: return "video"
+    if r.get("files"): return "files"
     if r.get("ask"): return "ask"
     return "soon"
 
@@ -343,10 +350,12 @@ def res_card(r, lang):
     n = len(r["videos"][lang])
     label = {"video": (f"Ver {'el video' if n == 1 else f'los {n} videos'}" if es else f"Watch {'the video' if n == 1 else f'the {n} videos'}"),
              "ask": "Pedir este estudio" if es else "Request this study",
+             "files": "Abrir el estudio" if es else "Open the study",
              "soon": "Ver detalles" if es else "See details",
              "book": "Ver el libro" if es else "See the book"}[st]
     badge = {"video": (f"▶ {n} video{'s' if n > 1 else ''}"),
              "ask": "✉ " + ("Por correo" if es else "By email"),
+             "files": "📄 " + ("Para leer e imprimir" if es else "To read and print"),
              "soon": "Próximamente" if es else "Coming soon",
              "book": "★ " + ("Ya a la venta" if es else "Now available")}[st]
     href = "{root}" + ("recursos/" if es else "resources/") + r["slug"][i(lang)] + "/"
@@ -434,6 +443,12 @@ for lang in ("es", "en"):
             if len(vids) > 1:
                 body += f'<p class="hint">{"Este recurso tiene" if es else "This resource has"} {len(vids)} videos. {"Toca el que quieras ver." if es else "Tap the one you want to watch."}</p>'
             body += "".join(player(v, t, lang, big=True) for v, t in vids)
+        elif st == "files":
+            f = "{up}assets/estudios/" + r["files"][lang]
+            body += (f'<div class="notice"><p>{"Este es un estudio escrito para leer, imprimir o compartir. Es gratis. Escoge cómo quieres abrirlo:" if es else "This is a written study to read, print, or share. It is free. Choose how you want to open it:"}</p>'
+                     f'<div class="dl-row">{big_btn(f + ".pdf", ("📄 Abrir en PDF" if es else "📄 Open as PDF"))}'
+                     f'{big_btn(f + ".docx", ("📝 Descargar en Word" if es else "📝 Download in Word"), "outline")}</div>'
+                     f'<p class="dl-help">{"PDF se abre en casi cualquier teléfono o computadora. Word sirve si tienes Microsoft Word." if es else "PDF opens on almost any phone or computer. Word is for those who have Microsoft Word."}</p></div>')
         elif st == "ask":
             body += (f'<div class="notice"><p>{"Este es un estudio escrito. Escríbenos y con gusto te lo enviamos por correo, sin costo." if es else "This is a written study. Write to us and we will gladly send it to you by email, free of charge."}</p>'
                      f'{big_btn(R + contact_s + "?asunto=resources", ("✉ Pedir este estudio" if es else "✉ Request this study"))}</div>')
