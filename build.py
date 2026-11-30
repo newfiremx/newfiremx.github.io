@@ -135,6 +135,9 @@ def book_block(lang, full=False):
 <p class="vnote">{"Toca el botón ▶ para ver el video (1 minuto)." if es else "Tap the ▶ button to watch the video (1 minute)."}</p></div></section>'''
 
 # ---------------- Podcast ----------------
+# Ícono genérico de ondas de sonido (no es el logo oficial de Spotify).
+WAVES = '<svg class="waves" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5c5.5-2 11-1.5 16 1.2" /><path d="M5 12.3c4.6-1.5 9.2-1.1 13.2 1" /><path d="M6 16c3.7-1.1 7.3-.8 10.4.8" /></svg>'
+
 # Links tomados de los paquetes de publicación (OneDrive NEWFIRE Mx\Podcast\EPS 00X).
 POD = dict(
  es=dict(name="En Secreto y Sin Secretos", hosts="Podcast cristiano con Gloria y Gabriel",
@@ -164,7 +167,7 @@ POD = dict(
 
 def pod_buttons(lang):
     es = lang == "es"; P = POD[lang]
-    b = f'<a class="btn btn-flame" href="https://open.spotify.com/show/{P["spotify_id"]}" target="_blank" rel="noopener">🎧 {"Escuchar en Spotify" if es else "Listen on Spotify"}</a>'
+    b = f'<a class="btn btn-spotify" href="https://open.spotify.com/show/{P["spotify_id"]}" target="_blank" rel="noopener">{WAVES} {"Escuchar en Spotify" if es else "Listen on Spotify"}</a>'
     if P["amazon"]:
         b += f'<a class="btn btn-light" href="{P["amazon"]}" target="_blank" rel="noopener">{"Escuchar en Amazon Music" if es else "Listen on Amazon Music"}</a>'
     return f'<div class="actions">{b}</div>'
@@ -198,7 +201,7 @@ def pod_page(lang):
             body += "".join(f'<div class="video short" data-id="{sid}" data-title="{e(x["t"])} – Short"><button type="button" style="background-image:url(https://i.ytimg.com/vi/{sid}/hqdefault.jpg)"><span class="play"><span aria-hidden="true">▶</span></span></button></div>' for sid in x["shorts"])
             body += '</div>'
         if x["sp"]:
-            body += f'<p class="more-row"><a class="btn btn-outline" href="{x["sp"]}" target="_blank" rel="noopener">🎧 {"Escuchar este episodio en Spotify" if es else "Listen to this episode on Spotify"}</a></p>'
+            body += f'<p class="more-row"><a class="btn btn-spotify" href="{x["sp"]}" target="_blank" rel="noopener">{WAVES} {"Escuchar este episodio en Spotify" if es else "Listen to this episode on Spotify"}</a></p>'
         body += '</article>'
     body += '</div></section>'
     return body
