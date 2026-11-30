@@ -82,12 +82,57 @@ RES = [
       d=("Historias de fe para toda la familia que muestran la Biblia en la vida diaria.",
          "Faith stories for the whole family that bring the Bible into everyday life."),
       videos=dict(es=[], en=[])),
+ dict(slug=("el-forastero-en-casa-de-zacarias", "the-stranger-in-zechariahs-house"), cat="books", book=True,
+      t=("El Forastero en Casa de Zacarías", "The Stranger in Zechariah's House"),
+      d=("Novela histórica cristiana de Carlos Rulo. Un joven despierta en Judea, diez años antes de Cristo, a la puerta de Zacarías y Elisabet.",
+         "A Christian historical novel by Carlos Rulo. A young man wakes up in Judea, ten years before Christ, at the door of Zechariah and Elisabeth."),
+      videos=dict(es=[], en=[])),
  dict(slug=("la-voz-que-estremece-los-huesos", "the-voice-that-shakes-the-bones"), cat="books",
       t=("La voz que estremece los huesos", "The Voice That Shakes the Bones"),
       d=("Novela bíblica en tres libros. Libro I: «La promesa que tardó».",
          "A biblical novel in three books. Book I: “The Promise That Tarried”."),
       videos=dict(es=[], en=[])),
 ]
+# Libro destacado: El Forastero (a la venta en Amazon desde el 22 nov 2026).
+BOOK = dict(
+ es=dict(title="El Forastero en Casa de Zacarías", sub="Gershom: Una novela de los tiempos de Cristo",
+   cover="forastero-es.jpg", video="promo-es.mp4",
+   main="https://www.amazon.com/dp/B0HSF4Q2YW",
+   eds=[("Tapa blanda", "https://www.amazon.com/dp/B0HSJ2KTLB"), ("Tapa dura", "https://www.amazon.com/dp/B0HSF4Q2YW"), ("Kindle (libro digital)", "https://www.amazon.com/dp/B0HSF86D9Y")],
+   desc=["Una noche, a las 2:03 de la mañana, Franco, estudiante de ingeniería, se queda dormido leyendo un versículo que no entiende: «Peregrino soy en tierra ajena».",
+         "Despierta en un camino de tierra de Judea, diez años antes de Cristo, frente a la casa de un sacerdote anciano y de su esposa estéril: Zacarías y Elisabet. No habla la lengua. No tiene nombre. No tiene a nadie. Solo sabe algo que no puede decir: lo que está por suceder en esa casa.",
+         "Allí aprenderá a trabajar con las manos, a orar, a callar y a esperar. Verá a un anciano quedarse sin voz, a una muchacha de Nazaret llegar por el camino y a un niño crecer mirando el desierto.",
+         "Una novela fiel a las Escrituras: imagina en los silencios de la Biblia, sin contradecir jamás lo que la Biblia dice. Cada capítulo termina con una nota del autor que separa lo que ocurrió, lo que es probable y lo que fue imaginado."]),
+ en=dict(title="The Stranger in Zechariah's House", sub="Gershom: A Novel of the Time of Christ",
+   cover="forastero-en.jpg", video="promo-en.mp4",
+   main="https://www.amazon.com/dp/B0HSFV153S",
+   eds=[("Paperback", "https://www.amazon.com/dp/B0HSFNQWYW"), ("Hardcover", "https://www.amazon.com/dp/B0HSFV153S"), ("Kindle (ebook)", "https://www.amazon.com/dp/B0HSFT46QZ")],
+   desc=["One night, at 2:03 in the morning, Frank, an engineering student, falls asleep reading a verse he does not understand: “I have been a stranger in a strange land.”",
+         "He wakes on a dirt road in Judea, ten years before Christ, at the door of an old priest and his barren wife: Zechariah and Elisabeth. He does not speak the language. He has no name. He has no one. He knows only one thing he cannot say: what is about to happen in that house.",
+         "There he will learn to work with his hands, to pray, to keep silent, and to wait. He will see an old man lose his voice, a girl from Nazareth come up the road, and a child grow up looking toward the wilderness.",
+         "A novel faithful to the Scriptures: it imagines in the silences of the Bible, never against what the Bible says. Each chapter ends with an Author's Note that separates what happened, what is likely, and what was imagined. Scripture quotations are from the King James Version."]),
+)
+
+def book_block(lang, full=False):
+    es = lang == "es"
+    B = BOOK[lang]
+    paras = B["desc"] if full else B["desc"][:2]
+    eds = "".join(f'<a class="ed" href="{u}" target="_blank" rel="noopener">{n} ↗</a>' for n, u in B["eds"])
+    more = "" if full else f'<a class="btn btn-light" href="{{root}}{"recursos/el-forastero-en-casa-de-zacarias/" if es else "resources/the-stranger-in-zechariahs-house/"}">{"Leer más sobre el libro" if es else "Read more about the book"}</a>'
+    head = "h1" if full else "h2"
+    return f'''<section class="book band on-dark"><div class="wrap book-grid">
+<div class="book-cover"><img src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900"></div>
+<div class="book-info"><p class="new-badge">★ {"Nuevo libro · Ya a la venta en Amazon" if es else "New book · Now on Amazon"}</p>
+<{head}>{B["title"]}</{head}><p class="book-sub">{B["sub"]}</p><p class="book-author">{"por" if es else "by"} Carlos Rulo</p>
+{"".join(f"<p>{x}</p>" for x in paras)}
+<div class="actions"><a class="btn btn-gold" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a>{more}</div>
+<p class="eds-h">{"Elige tu edición:" if es else "Choose your edition:"}</p><div class="eds">{eds}</div>
+<p class="ship">{"Se envía a México y a todo el mundo." if es else "Ships to the United States, Mexico and worldwide."}</p></div>
+</div>
+<div class="wrap promo"><h2>{"Mira el video del libro" if es else "Watch the book trailer"}</h2>
+<video controls preload="none" playsinline poster="{{up}}assets/forastero/{B["video"].replace(".mp4", ".jpg")}"><source src="{{up}}assets/forastero/{B["video"]}" type="video/mp4"></video>
+<p class="vnote">{"Toca el botón ▶ para ver el video (1 minuto)." if es else "Tap the ▶ button to watch the video (1 minute)."}</p></div></section>'''
+
 # Videos que no pertenecen (todavía) a un recurso.
 EXTRA_VIDEOS = dict(
  es=[("4mE70HN7BLA", "Jesucristo: amor, gracia y restauración para empezar de nuevo"),
@@ -106,6 +151,7 @@ CATS = [("study", ("Estudios bíblicos", "Bible Studies"), ("estudios", "studies
 def i(lang): return 0 if lang == "es" else 1
 
 def status(r, lang):
+    if r.get("book"): return "book"
     if r["videos"][lang]: return "video"
     if r.get("ask"): return "ask"
     return "soon"
@@ -188,10 +234,12 @@ def res_card(r, lang):
     n = len(r["videos"][lang])
     label = {"video": (f"Ver {'el video' if n == 1 else f'los {n} videos'}" if es else f"Watch {'the video' if n == 1 else f'the {n} videos'}"),
              "ask": "Pedir este estudio" if es else "Request this study",
-             "soon": "Ver detalles" if es else "See details"}[st]
+             "soon": "Ver detalles" if es else "See details",
+             "book": "Ver el libro" if es else "See the book"}[st]
     badge = {"video": (f"▶ {n} video{'s' if n > 1 else ''}"),
              "ask": "✉ " + ("Por correo" if es else "By email"),
-             "soon": "Próximamente" if es else "Coming soon"}[st]
+             "soon": "Próximamente" if es else "Coming soon",
+             "book": "★ " + ("Ya a la venta" if es else "Now available")}[st]
     href = "{root}" + ("recursos/" if es else "resources/") + r["slug"][i(lang)] + "/"
     return (f'<a class="card res" href="{href}"><span class="badge-s st-{st}">{badge}</span>'
             f'<h3>{r["t"][i(lang)]}</h3><p>{r["d"][i(lang)]}</p><span class="btn btn-flame">{label} →</span></a>')
@@ -218,7 +266,7 @@ for lang in ("es", "en"):
     tiles_html = "".join(f'<a class="tile" href="{h}"><span class="ti" aria-hidden="true">{ic}</span><span class="tt">{t}</span><span class="td">{d}</span></a>' for ic, t, d, h in tiles)
     feat = [r for r in RES if status(r, lang) == "video"][:3]
     latest = [v for r in RES for v in r["videos"][lang]][:2]
-    home = hero("hero-home.jpg",
+    home = book_block(lang) + hero("hero-home.jpg",
         "Bienvenidos a NewFire México" if es else "Welcome to NewFire",
         ("Encendiendo Corazones <em>para Cristo</em>" if es else "Setting Hearts on Fire <em>for Christ</em>"),
         ("Estudios bíblicos, videos y oraciones gratis, en español e inglés." if es else "Free Bible studies, videos, and prayers in English and Spanish."),
@@ -269,6 +317,10 @@ for lang in ("es", "en"):
         cat = next(c for c in CATS if c[0] == r["cat"])
         vids = r["videos"][lang]
         body = f'<section class="detail"><div class="wrap narrow">{back}<p class="eyebrow">{cat[1][i(lang)]}</p><h1>{r["t"][i(lang)]}</h1><p class="intro">{r["d"][i(lang)]}</p>'
+        if st == "book":
+            write(lang, res_path(r, "es"), res_path(r, "en"), 1, f'{r["t"][i(lang)]} – NewFire', r["d"][i(lang)],
+                  f'<div class="wrap" style="padding-top:28px">{back}</div>' + book_block(lang, full=True))
+            continue
         if st == "video":
             if len(vids) > 1:
                 body += f'<p class="hint">{"Este recurso tiene" if es else "This resource has"} {len(vids)} videos. {"Toca el que quieras ver." if es else "Tap the one you want to watch."}</p>'
