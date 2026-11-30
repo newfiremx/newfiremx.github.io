@@ -14,6 +14,25 @@
     });
   });
 
+  // Image of the day: a different pin each day, chosen by the visitor's date.
+  var ps = document.querySelector("[data-pins]");
+  if (ps) {
+    try {
+      var list = JSON.parse(ps.getAttribute("data-pins")), base = ps.getAttribute("data-base");
+      var now = new Date();
+      var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      var x = list[day % list.length];
+      var img = ps.querySelector(".pin-day img");
+      img.src = base + "assets/pines/" + x.f; img.alt = x.t;
+      ps.querySelector(".pin-day").href = base + "pines/" + x.f;
+      ps.querySelector(".pin-big").href = base + "pines/" + x.f;
+      ps.querySelector(".pin-t").textContent = x.t;
+      ps.querySelector(".pin-r").textContent = x.r;
+      var lang = document.documentElement.lang === "en" ? "en-US" : "es-MX";
+      ps.querySelector(".pin-date").textContent = now.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" });
+    } catch (err) {}
+  }
+
   // Contact form.
   var form = document.querySelector("form.form");
   if (!form) return;

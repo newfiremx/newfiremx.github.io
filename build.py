@@ -3,19 +3,20 @@
 #
 # Para agregar un video: ponlo en la lista "videos" del recurso al que pertenece (ES o EN),
 # o en EXTRA_VIDEOS si no pertenece a ningún recurso. Luego ejecuta python3 build.py.
-import os, shutil, html
+import os, shutil, html, json, datetime
+from PIL import Image
 
 WEB3FORMS_KEY = ""  # clave de Web3Forms; vacía = el formulario abre la app de correo
 
 T = {
  "es": dict(
-  base="", nav=[("", "Inicio"), ("recursos/", "Recursos"), ("videos/", "Videos"), ("nosotros/", "Nosotros"), ("contacto/", "Contacto")],
+  base="", nav=[("", "Inicio"), ("recursos/", "Recursos"), ("videos/", "Videos"), ("podcast/", "Podcast"), ("nosotros/", "Nosotros"), ("contacto/", "Contacto")],
   footer_tag="Encendiendo corazones para Cristo en Estados Unidos, México y Sudamérica.",
   nav_h="Páginas", contact_h="Contacto", country="México", rights="© 2026 NewFire. Todos los derechos reservados.",
   other="English", other_label="Ver esta página en inglés", skip="Saltar al contenido",
  ),
  "en": dict(
-  base="en/", nav=[("", "Home"), ("resources/", "Resources"), ("videos/", "Videos"), ("about/", "About"), ("contact/", "Contact")],
+  base="en/", nav=[("", "Home"), ("resources/", "Resources"), ("videos/", "Videos"), ("podcast/", "Podcast"), ("about/", "About"), ("contact/", "Contact")],
   footer_tag="Igniting hearts for Christ across the United States, Mexico, and South America.",
   nav_h="Pages", contact_h="Contact", country="Mexico", rights="© 2026 NewFire. All rights reserved.",
   other="Español", other_label="View this page in Spanish", skip="Skip to content",
@@ -132,6 +133,101 @@ def book_block(lang, full=False):
 <div class="wrap promo"><h2>{"Mira el video del libro" if es else "Watch the book trailer"}</h2>
 <video controls preload="none" playsinline poster="{{up}}assets/forastero/{B["video"].replace(".mp4", ".jpg")}"><source src="{{up}}assets/forastero/{B["video"]}" type="video/mp4"></video>
 <p class="vnote">{"Toca el botón ▶ para ver el video (1 minuto)." if es else "Tap the ▶ button to watch the video (1 minute)."}</p></div></section>'''
+
+# ---------------- Podcast ----------------
+# Links tomados de los paquetes de publicación (OneDrive NEWFIRE Mx\Podcast\EPS 00X).
+POD = dict(
+ es=dict(name="En Secreto y Sin Secretos", hosts="Podcast cristiano con Gloria y Gabriel",
+   desc="Conversaciones honestas sobre la fe, la oración y la vida diaria, con la Biblia en la mano. Cada episodio trae historias reales, preguntas que a veces nos da pena hacer y un reto para la semana.",
+   spotify_id="0bxcXFDBAaKkMfTqR5Rzr1",
+   amazon="https://music.amazon.com/podcasts/ecc55a5f-9e85-41d8-b6c1-a9aa6d085189/en-secreto-y-sin-secretos-podcast-cristiano",
+   eps=[dict(n="002", t="¿Dónde estás tú?", ref="Génesis 3", yt="R4x7aAWjeTM", sp="https://open.spotify.com/episode/5dqIs2VwtFR6zntH7DO2it",
+             d="La primera vez que alguien se escondió de Dios... y la primera vez que Dios salió a buscarlo."),
+        dict(n="001", t="El Padre Nuestro, frase por frase", ref="Mateo 6:9-13", yt="", sp="https://open.spotify.com/episode/3cnnU0VUdxqAFtkvkUSZXR",
+             d="Gloria y Gabriel recorren la oración que Jesús nos enseñó y te dejan un reto de 7 días.")]),
+ en=dict(name="In Secret and Secretless", hosts="A Christian podcast with Gloria & Gabriel",
+   desc="Honest conversations about faith, prayer, and everyday life, with the Bible in hand. Each episode brings real stories, the questions we are sometimes embarrassed to ask, and a challenge for the week.",
+   spotify_id="0T1GBDfQWsaKNSfPgv93mE", amazon="",
+   eps=[dict(n="002", t="Where are you?", ref="Genesis 3", yt="JPJyu3tM054", sp="",
+             d="The first time anyone hid from God... and the first time God went looking for someone.")]),
+)
+
+def pod_buttons(lang):
+    es = lang == "es"; P = POD[lang]
+    b = f'<a class="btn btn-flame" href="https://open.spotify.com/show/{P["spotify_id"]}" target="_blank" rel="noopener">🎧 {"Escuchar en Spotify" if es else "Listen on Spotify"}</a>'
+    if P["amazon"]:
+        b += f'<a class="btn btn-light" href="{P["amazon"]}" target="_blank" rel="noopener">{"Escuchar en Amazon Music" if es else "Listen on Amazon Music"}</a>'
+    return f'<div class="actions">{b}</div>'
+
+def pod_home(lang):
+    es = lang == "es"; P = POD[lang]
+    ep = next((x for x in P["eps"] if x["yt"]), None)
+    ep_label = "Episodio" if es else "Episode"
+    vid = player(ep["yt"], f'{ep_label} {ep["n"]} · {ep["t"]}', lang) if ep else ""
+    return (f'<section class="pod-sec band on-dark"><div class="wrap split">'
+            f'<div><p class="eyebrow">🎙️ Podcast NewFire</p><h2>{P["name"]}</h2><p class="pod-hosts">{P["hosts"]}</p><p>{P["desc"]}</p>{pod_buttons(lang)}'
+            f'<p class="more-row"><a class="btn btn-gold" href="{{root}}podcast/">{"Ver todos los episodios" if es else "See all episodes"} →</a></p></div>'
+            f'<div>{vid}</div></div></section>')
+
+def pod_page(lang):
+    es = lang == "es"; P = POD[lang]
+    ep_label = "Episodio" if es else "Episode"
+    body = hero("hero-home.jpg", "🎙️ Podcast", P["name"], P["hosts"] + ". " + P["desc"])
+    body += f'<section><div class="wrap narrow">{pod_buttons(lang)}'
+    body += (f'<h2 class="pod-h">{"Escúchalo aquí mismo" if es else "Listen right here"}</h2>'
+             f'<iframe class="sp-embed" src="https://open.spotify.com/embed/show/{P["spotify_id"]}?theme=0" loading="lazy" '
+             f'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="{e(P["name"])} – Spotify"></iframe>'
+             f'<p class="hint">{"Toca ▶ junto al episodio que quieras escuchar." if es else "Tap ▶ next to the episode you want to hear."}</p>')
+    body += f'<h2 class="pod-h">{"Episodios" if es else "Episodes"}</h2>'
+    for x in P["eps"]:
+        body += f'<article class="ep"><p class="ep-n">{ep_label} {x["n"]} · {x["ref"]}</p><h3>{x["t"]}</h3><p>{x["d"]}</p>'
+        if x["yt"]:
+            body += player(x["yt"], f'{ep_label} {x["n"]} · {x["t"]}', lang)
+        if x.get("shorts"):
+            body += f'<h4 class="sh-h">📱 {"Videos cortos para el celular" if es else "Short videos for your phone"}</h4><div class="shorts">'
+            body += "".join(f'<div class="video short" data-id="{sid}" data-title="{e(x["t"])} – Short"><button type="button" style="background-image:url(https://i.ytimg.com/vi/{sid}/hqdefault.jpg)"><span class="play"><span aria-hidden="true">▶</span></span></button></div>' for sid in x["shorts"])
+            body += '</div>'
+        if x["sp"]:
+            body += f'<p class="more-row"><a class="btn btn-outline" href="{x["sp"]}" target="_blank" rel="noopener">🎧 {"Escuchar este episodio en Spotify" if es else "Listen to this episode on Spotify"}</a></p>'
+        body += '</article>'
+    body += '</div></section>'
+    return body
+
+# ---------------- Pines de Pinterest ----------------
+PINTEREST_URL = ""  # perfil de NEWFIRE en Pinterest; vacío = no se muestra el botón
+def pins(lang):
+    """Todos los pines (pines/plan.json) de ese idioma, en orden de fecha, con miniaturas ligeras."""
+    plan = json.load(open("pines/plan.json", encoding="utf-8"))
+    items = plan["items"]
+    if isinstance(items, str):
+        import ast; items = ast.literal_eval(items)
+    sel = sorted((x for x in items if x["lang"] == lang.upper()), key=lambda x: (x["date"], x["time"]))
+    os.makedirs("assets/pines", exist_ok=True)
+    out = []
+    for x in sel:
+        th = "assets/pines/" + x["file"]
+        if not os.path.exists(th):
+            im = Image.open("pines/" + x["file"]).convert("RGB"); im.thumbnail((600, 900)); im.save(th, quality=82, optimize=True)
+        t, _, ref = x["title"].partition("|")
+        out.append(dict(f=x["file"], t=t.strip(), r=ref.strip()))
+    return out
+
+def pins_block(lang):
+    """Pin del día: cambia solo cada día (lo elige site.js con la fecha de quien visita)."""
+    es = lang == "es"
+    P = pins(lang)
+    if not P: return ""
+    day = (datetime.date.today() - datetime.date(1970, 1, 1)).days
+    x = P[day % len(P)]
+    btn = f'<a class="btn btn-outline" href="{PINTEREST_URL}" target="_blank" rel="noopener">{"Ver más en Pinterest" if es else "See more on Pinterest"} ↗</a>' if PINTEREST_URL else ""
+    data = e(json.dumps(P, ensure_ascii=False))
+    return (f'<section class="pins-sec alt" data-pins="{data}" data-base="{{up}}"><div class="wrap pod-grid">'
+            f'<a class="pin-day" href="{{up}}pines/{x["f"]}" target="_blank" rel="noopener"><img src="{{up}}assets/pines/{x["f"]}" alt="{e(x["t"])}" width="600" height="900" loading="lazy"></a>'
+            f'<div><p class="eyebrow">📌 {"Imagen del día" if es else "Image of the day"} · <span class="pin-date"></span></p>'
+            f'<h2 class="pin-t">{x["t"]}</h2><p class="pin-r">{x["r"]}</p>'
+            f'<p>{"Cada día te compartimos una imagen nueva con un versículo o una oración. Guárdala o envíasela a alguien que la necesite." if es else "Every day we share a new image with a verse or a prayer. Save it or send it to someone who needs it."}</p>'
+            f'<div class="actions"><a class="btn btn-flame pin-big" href="{{up}}pines/{x["f"]}" target="_blank" rel="noopener">🔍 {"Ver en grande" if es else "See full size"}</a>{btn}</div>'
+            f'<p class="pin-note">{"Mañana habrá una imagen nueva." if es else "Tomorrow there will be a new image."}</p></div></div></section>')
 
 # Videos que no pertenecen (todavía) a un recurso.
 EXTRA_VIDEOS = dict(
@@ -252,7 +348,7 @@ for lang in ("es", "en"):
     es = lang == "es"
     R = "{root}"
     L = T[lang]
-    res_s, vid_s, about_s, contact_s = [s for s, _ in L["nav"][1:]]
+    res_s, vid_s, pod_s, about_s, contact_s = [s for s, _ in L["nav"][1:]]
     ready = [r for r in RES if status(r, lang) != "soon"]
     soon = [r for r in RES if status(r, lang) == "soon"]
 
@@ -272,7 +368,7 @@ for lang in ("es", "en"):
         ("Estudios bíblicos, videos y oraciones gratis, en español e inglés." if es else "Free Bible studies, videos, and prayers in English and Spanish."),
         f'<div class="actions">{big_btn(R + vid_s, ("▶ Ver los videos" if es else "▶ Watch the videos"))}{big_btn(R + res_s, ("Ver los recursos" if es else "See the resources"), "light")}</div>', page=False)
     home += f'''<section class="tiles-sec"><div class="wrap"><h2 class="center">{"¿Qué quieres hacer hoy?" if es else "What would you like to do today?"}</h2>
-<div class="tiles">{tiles_html}</div></div></section>'''
+<div class="tiles">{tiles_html}</div></div></section>''' + pod_home(lang) + pins_block(lang)
     home += verse("“Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.”" if es else
                   "“For I know the plans I have for you,” declares the Lord, “plans to prosper you and not to harm you, plans to give you hope and a future.”",
                   "Jeremías 29:11" if es else "Jeremiah 29:11")
@@ -349,6 +445,9 @@ for lang in ("es", "en"):
                    f'<div class="vgrid two">{"".join(player(v, t, lang) for v, t in EXTRA_VIDEOS[lang])}</div></div></section>')
     write(lang, "videos/", "en/videos/", 2, "Videos – NewFire", "Videos de NewFire." if es else "NewFire videos.", vid + groups)
 
+    # ---------- Podcast ----------
+    write(lang, "podcast/", "en/podcast/", 3, f'Podcast {POD[lang]["name"]} – NewFire', POD[lang]["desc"], pod_page(lang))
+
     # ---------- Nosotros / About ----------
     vals = [("▲", "La Palabra de Dios" if es else "The Word of God", "Creemos que la Biblia es la Palabra inspirada de Dios, la autoridad final para la fe y la vida cristiana." if es else "We believe the Bible is the inspired Word of God, the ultimate authority for faith and Christian life."),
             ("♥", "Amor al prójimo" if es else "Love for Others", "Servimos a nuestra comunidad con amor genuino, siguiendo el ejemplo de Cristo en cada acción y recurso." if es else "We serve our community with genuine love, following the example of Christ in every action and resource."),
@@ -369,7 +468,7 @@ for lang in ("es", "en"):
 <section class="center"><div class="wrap"><h2>{"¿Quieres ser parte?" if es else "Want to be part of it?"}</h2>
 <p class="lead">{"Hay un lugar para ti en la familia NewFire." if es else "There is a place for you in the NewFire family."}</p>
 <p class="more-row">{big_btn(R + contact_s, ("✉ Escríbenos" if es else "✉ Write to us"))}</p></div></section>'''
-    write(lang, "nosotros/", "en/about/", 3, "Nosotros – NewFire" if es else "About – NewFire", "Quiénes somos." if es else "Who we are.", about)
+    write(lang, "nosotros/", "en/about/", 4, "Nosotros – NewFire" if es else "About – NewFire", "Quiénes somos." if es else "Who we are.", about)
 
     # ---------- Contacto / Contact ----------
     opts = [("resources", "Pedir un recurso o estudio" if es else "Request a resource or study"), ("prayer", "Petición de oración" if es else "Prayer request"),
@@ -395,4 +494,4 @@ for lang in ("es", "en"):
 <button class="btn btn-flame" type="submit">{"Enviar mensaje" if es else "Send message"}</button>
 <p class="note" role="status">{note}</p></form>
 </div></section>'''
-    write(lang, "contacto/", "en/contact/", 4, "Contacto – NewFire" if es else "Contact – NewFire", "Contáctanos." if es else "Contact us.", con)
+    write(lang, "contacto/", "en/contact/", 5, "Contacto – NewFire" if es else "Contact – NewFire", "Contáctanos." if es else "Contact us.", con)
