@@ -38,8 +38,7 @@ RES = [
       d=("Un recorrido por el libro del profeta Miqueas: el mundo espiritual, la justicia, la misericordia y caminar humildemente con Dios.",
          "A journey through the book of the prophet Micah: the spiritual world, justice, mercy, and walking humbly with God."),
       videos=dict(es=[("wcdVyfue6Hc", "El mundo espiritual conquistado por Jesucristo · Libro de Miqueas"),
-                      ("Vx83EuFEIi8", "El código secreto de Miqueas: mundo espiritual (Dios vence en el caos)"),
-                      ("TB4DDhWM-UQ", "El código secreto de Miqueas: mundo espiritual (Dios vence en el caos)")],
+                      ("Vx83EuFEIi8", "El código secreto de Miqueas: mundo espiritual (Dios vence en el caos)")],
                   en=[("m3xC3UVgrbA", "Spiritual World and God Conquering It All"),
                       ("s3L2nXmnOdQ", "The Secret Code of Micah: Spiritual World (How God's Radical Mercy Conquers Chaos)")])),
  dict(slug=("job", "job"), cat="study",
@@ -256,7 +255,7 @@ EXTRA_VIDEOS = dict(
      ("8Hgq0_6ne08", "Jesus Christ Will Take You Deeper… Until He Gets You Home"),
      ("JbKfhcb32gI", "Under Attack Since the Beginning of Time")],
 )
-# Fuera de la página (privados): AsZiwNq1xS4, Ogd8CFAMshw
+# Fuera de la página (privados): AsZiwNq1xS4, Ogd8CFAMshw, TB4DDhWM-UQ
 
 CATS = [("study", ("Estudios bíblicos", "Bible Studies"), ("estudios", "studies"), "📖"),
         ("series", ("Series en video", "Video Series"), ("series", "series"), "🎬"),
