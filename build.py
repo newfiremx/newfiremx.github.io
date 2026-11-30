@@ -141,15 +141,25 @@ POD = dict(
    desc="Conversaciones honestas sobre la fe, la oración y la vida diaria, con la Biblia en la mano. Cada episodio trae historias reales, preguntas que a veces nos da pena hacer y un reto para la semana.",
    spotify_id="0bxcXFDBAaKkMfTqR5Rzr1",
    amazon="https://music.amazon.com/podcasts/ecc55a5f-9e85-41d8-b6c1-a9aa6d085189/en-secreto-y-sin-secretos-podcast-cristiano",
-   eps=[dict(n="002", t="¿Dónde estás tú?", ref="Génesis 3", yt="R4x7aAWjeTM", sp="https://open.spotify.com/episode/5dqIs2VwtFR6zntH7DO2it",
+   eps=[dict(n="003", t="El Padre que corre", ref="Lucas 15", yt="R4x7aAWjeTM", sp="",
+             d="¿Dios te recibe después de fallar? Un hijo que se fue lejos, regresó con un discurso ensayado... y un papá que no lo dejó terminar."),
+        dict(n="002", t="¿Dónde estás tú?", ref="Génesis 3", yt="", sp="https://open.spotify.com/episode/5dqIs2VwtFR6zntH7DO2it",
              d="La primera vez que alguien se escondió de Dios... y la primera vez que Dios salió a buscarlo."),
-        dict(n="001", t="El Padre Nuestro, frase por frase", ref="Mateo 6:9-13", yt="", sp="https://open.spotify.com/episode/3cnnU0VUdxqAFtkvkUSZXR",
-             d="Gloria y Gabriel recorren la oración que Jesús nos enseñó y te dejan un reto de 7 días.")]),
+        dict(n="001", t="El Padre Nuestro, frase por frase", ref="Mateo 6:9-13", yt="kBkk9huong8", sp="https://open.spotify.com/episode/3cnnU0VUdxqAFtkvkUSZXR",
+             d="Gloria y Gabriel recorren la oración que Jesús nos enseñó y te dejan un reto de 7 días."),
+        dict(n="piloto", t="¿Dónde oras tú? El lugar secreto", ref="", yt="8_lDHS9ha5g", sp="",
+             d="El episodio piloto de En Secreto y Sin Secretos, sobre el lugar secreto de oración.",
+             shorts=["MHyCtCW11nA", "hwZSMJqvd9g", "ixI-dDXEnkI", "jXp7LzqsOFA", "0Xd_OiDCTs0"])]),
  en=dict(name="In Secret and Secretless", hosts="A Christian podcast with Gloria & Gabriel",
    desc="Honest conversations about faith, prayer, and everyday life, with the Bible in hand. Each episode brings real stories, the questions we are sometimes embarrassed to ask, and a challenge for the week.",
    spotify_id="0T1GBDfQWsaKNSfPgv93mE", amazon="",
-   eps=[dict(n="002", t="Where are you?", ref="Genesis 3", yt="JPJyu3tM054", sp="",
-             d="The first time anyone hid from God... and the first time God went looking for someone.")]),
+   eps=[dict(n="003", t="The Father Who Runs", ref="Luke 15", yt="vYMpg9YcfgY", sp="",
+             d="Coming back to God after you walked away: a son who left, came home with a rehearsed speech... and a father who would not let him finish."),
+        dict(n="002", t="Where are you?", ref="Genesis 3", yt="JPJyu3tM054", sp="",
+             d="The first time anyone hid from God... and the first time God went looking for someone."),
+        dict(n="001", t="The Lord's Prayer, Line by Line", ref="Matthew 6:9-13", yt="99_6_9KA1Gg", sp="",
+             d="Why is prayer so hard for so many Christians? Gloria & Gabriel walk through the prayer Jesus taught us, with a 7-day challenge.",
+             shorts=["eWVn3Iph-6I", "8_8zrRSNM0I", "oH2OMIl_KwE", "UCWydfVSfNM", "E9MLTQCswt4", "2H0nOwSQ1l8"])])
 )
 
 def pod_buttons(lang):
@@ -180,7 +190,7 @@ def pod_page(lang):
              f'<p class="hint">{"Toca ▶ junto al episodio que quieras escuchar." if es else "Tap ▶ next to the episode you want to hear."}</p>')
     body += f'<h2 class="pod-h">{"Episodios" if es else "Episodes"}</h2>'
     for x in P["eps"]:
-        body += f'<article class="ep"><p class="ep-n">{ep_label} {x["n"]} · {x["ref"]}</p><h3>{x["t"]}</h3><p>{x["d"]}</p>'
+        body += f'<article class="ep"><p class="ep-n">{ep_label} {x["n"]}{(" · " + x["ref"]) if x["ref"] else ""}</p><h3>{x["t"]}</h3><p>{x["d"]}</p>'
         if x["yt"]:
             body += player(x["yt"], f'{ep_label} {x["n"]} · {x["t"]}', lang)
         if x.get("shorts"):
@@ -194,7 +204,7 @@ def pod_page(lang):
     return body
 
 # ---------------- Pines de Pinterest ----------------
-PINTEREST_URL = ""  # perfil de NEWFIRE en Pinterest; vacío = no se muestra el botón
+PINTEREST_URL = "https://www.pinterest.com/newfire0118/"  # perfil de NEWFIRE en Pinterest; vacío = no se muestra el botón
 def pins(lang):
     """Todos los pines (pines/plan.json) de ese idioma, en orden de fecha, con miniaturas ligeras."""
     plan = json.load(open("pines/plan.json", encoding="utf-8"))
