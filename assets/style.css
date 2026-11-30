@@ -266,3 +266,19 @@ section{padding-block:80px}
 .dl-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px}
 .notice .dl-help{font-size:19px;color:var(--muted);margin-top:16px}
 @media (max-width:560px){.dl-row .btn{width:100%}}
+
+/* Estudios escritos */
+.notice.small{padding:22px 26px}
+.notice.small p{font-size:20px}
+.study{margin-top:34px;font-size:22px;line-height:1.75;color:var(--ink)}
+.study p{margin:0 0 18px}
+.st-version{font-size:17px!important;color:var(--muted)}
+.st-h{font-size:clamp(30px,3.4vw,38px);color:var(--flame);margin:44px 0 16px}
+.st-h2{font-size:clamp(25px,2.8vw,30px);margin:30px 0 12px}
+.st-verse{margin:20px 0 26px;padding:22px 26px;background:var(--paper-2);border-left:6px solid var(--flame);border-radius:12px;font:italic 400 23px/1.7 var(--body);color:var(--ink)}
+.st-verse cite{display:block;margin-top:12px;font:800 18px/1 var(--ui);color:var(--flame);font-style:normal;letter-spacing:.04em}
+.st-list{list-style:none;padding-left:0;margin:0 0 20px}
+.st-list li{margin-bottom:14px}
+.st-prayer{background:var(--white);border:3px solid var(--line);border-radius:16px;padding:24px 26px;font-style:italic}
+.st-prayer p{margin:0}
+@media (max-width:560px){.study{font-size:21px}.st-verse{padding:18px;font-size:21px}}

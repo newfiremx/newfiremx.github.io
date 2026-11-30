@@ -32,6 +32,8 @@ RES = [
       d=("Estudio bíblico 1 de NEWFIRE: tres preguntas sencillas para leer cualquier pasaje, practicando con Mateo 11:28-30.",
          "NEWFIRE Bible Study 1: three simple questions to read any passage, practicing with Matthew 11:28-30."),
       files=dict(es="estudio-biblico-1-como-leer-la-biblia", en="bible-study-1-how-to-read-the-bible"),
+      study_video=dict(es=("Vx83EuFEIi8", "El código secreto de Miqueas: mundo espiritual (Dios vence en el caos)"),
+                       en=("s3L2nXmnOdQ", "The Secret Code of Micah: Spiritual World (How God's Radical Mercy Conquers Chaos)")),
       videos=dict(es=[], en=[])),
  dict(slug=("miqueas", "micah"), cat="study",
       t=("El mensaje de Miqueas", "The Message of Micah"),
@@ -349,17 +351,39 @@ def res_card(r, lang):
     n = len(r["videos"][lang])
     label = {"video": (f"Ver {'el video' if n == 1 else f'los {n} videos'}" if es else f"Watch {'the video' if n == 1 else f'the {n} videos'}"),
              "ask": "Pedir este estudio" if es else "Request this study",
-             "files": "Abrir el estudio" if es else "Open the study",
+             "files": "Leer el estudio" if es else "Read the study",
              "soon": "Ver detalles" if es else "See details",
              "book": "Ver el libro" if es else "See the book"}[st]
     badge = {"video": (f"▶ {n} video{'s' if n > 1 else ''}"),
              "ask": "✉ " + ("Por correo" if es else "By email"),
-             "files": "📄 " + ("Para leer e imprimir" if es else "To read and print"),
+             "files": "📖 " + ("Para leer aquí o imprimir" if es else "Read here or print"),
              "soon": "Próximamente" if es else "Coming soon",
              "book": "★ " + ("Ya a la venta" if es else "Now available")}[st]
     href = "{root}" + ("recursos/" if es else "resources/") + r["slug"][i(lang)] + "/"
     return (f'<a class="card res" href="{href}"><span class="badge-s st-{st}">{badge}</span>'
             f'<h3>{r["t"][i(lang)]}</h3><p>{r["d"][i(lang)]}</p><span class="btn btn-flame">{label} →</span></a>')
+
+
+# ---------------- Estudios escritos (texto completo en la página) ----------------
+# El texto de cada estudio vive en datos/estudios/<nombre>.json (el mismo que genera el Word y el PDF).
+import re
+def md(s): return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e(s))
+def study_html(name, lang):
+    path = os.path.join("datos", "estudios", name + ".json")
+    if not os.path.exists(path): return ""
+    d = json.load(open(path, encoding="utf-8"))
+    out = f'<p class="st-version">{e(d["version"])}</p>'
+    for b in d["blocks"]:
+        k = b[0]
+        if k == "h":
+            if b[1].startswith(("Para ir más lejos", "Go deeper")): break
+            out += f'<h2 class="st-h">{e(b[1])}</h2>'
+        elif k == "h2": out += f'<h3 class="st-h2">{md(b[1])}</h3>'
+        elif k == "p": out += f'<p>{md(b[1])}</p>'
+        elif k == "v": out += f'<blockquote class="st-verse">“{e(b[1])}”<cite>{e(b[2])}</cite></blockquote>'
+        elif k == "list": out += '<ul class="st-list">' + "".join(f'<li>{md(x)}</li>' for x in b[1]) + "</ul>"
+        elif k == "prayer": out += f'<div class="st-prayer"><p>{md(b[1])}</p></div>'
+    return f'<article class="study">{out}</article>'
 
 def big_btn(href, text, kind="flame"):
     return f'<a class="btn btn-{kind}" href="{href}">{text}</a>'
@@ -444,9 +468,14 @@ for lang in ("es", "en"):
             body += "".join(player(v, t, lang, big=True) for v, t in vids)
         elif st == "files":
             f = "{up}assets/estudios/" + r["files"][lang]
-            body += (f'<div class="notice"><p>{"Este es un estudio escrito para leer, imprimir o compartir. Es gratis. Escoge cómo quieres abrirlo:" if es else "This is a written study to read, print, or share. It is free. Choose how you want to open it:"}</p>'
-                     f'<div class="dl-row">{big_btn(f + ".pdf", ("📄 Abrir en PDF" if es else "📄 Open as PDF"))}'
-                     f'{big_btn(f + ".docx", ("📝 Descargar en Word" if es else "📝 Download in Word"), "outline")}</div>'
+            dl = (f'<div class="dl-row">{big_btn(f + ".pdf", ("📄 Abrir en PDF" if es else "📄 Open as PDF"))}'
+                  f'{big_btn(f + ".docx", ("📝 Descargar en Word" if es else "📝 Download in Word"), "outline")}</div>')
+            body += (f'<div class="notice small"><p>{"Puedes leer el estudio completo aquí abajo. Si prefieres imprimirlo o guardarlo, tócalo aquí:" if es else "You can read the whole study right here below. If you would rather print it or save it, tap here:"}</p>{dl}</div>')
+            body += study_html(r["files"][lang], lang)
+            sv = r.get("study_video", {}).get(lang)
+            if sv:
+                body += f'<h2 class="st-h">{"Sigue aprendiendo: mira nuestro estudio en video" if es else "Keep learning: watch our video study"}</h2>' + player(sv[0], sv[1], lang, big=True)
+            body += (f'<div class="notice small"><p>{"¿Quieres imprimir este estudio o compartirlo?" if es else "Would you like to print this study or share it?"}</p>{dl}'
                      f'<p class="dl-help">{"PDF se abre en casi cualquier teléfono o computadora. Word sirve si tienes Microsoft Word." if es else "PDF opens on almost any phone or computer. Word is for those who have Microsoft Word."}</p></div>')
         elif st == "ask":
             body += (f'<div class="notice"><p>{"Este es un estudio escrito. Escríbenos y con gusto te lo enviamos por correo, sin costo." if es else "This is a written study. Write to us and we will gladly send it to you by email, free of charge."}</p>'
