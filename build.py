@@ -43,6 +43,14 @@ RES = [
       study_video=dict(es=("8zQ2RMmV-6I", "Probar vs. tentar: la diferencia que cambia tu forma de ver el sufrimiento"),
                        en=("Dj1SEWQjtIw", "I Shall Not Fear · Psalm 23")),
       videos=dict(es=[], en=[])),
+ dict(slug=("sigueme", "follow-me"), cat="discipleship",
+      t=("Sígueme: qué es ser discípulo de Jesús", "Follow Me: What It Means to Be a Disciple of Jesus"),
+      d=("Discipulado 1 de NEWFIRE: Jesús llama a Pedro y a Andrés, y nos llama a nosotros a caminar con Él cada día (Mateo 4:18-20).",
+         "NEWFIRE Discipleship 1: Jesus calls Peter and Andrew, and He calls us to walk with Him every day (Matthew 4:18-20)."),
+      files=dict(es="discipulado-1-sigueme", en="discipleship-1-follow-me"),
+      study_video=dict(es=("4mE70HN7BLA", "Jesucristo: Amor, Gracia y Restauración para Empezar de Nuevo"),
+                       en=("b640pONPaxY", "Jesus Transforms Your Life: The Power of a Renewed Heart")),
+      videos=dict(es=[], en=[])),
  dict(slug=("miqueas", "micah"), cat="study",
       t=("El mensaje de Miqueas", "The Message of Micah"),
       d=("Un recorrido por el libro del profeta Miqueas: el mundo espiritual, la justicia, la misericordia y caminar humildemente con Dios.",
@@ -270,6 +278,11 @@ EXTRA_VIDEOS = dict(
 CATS = [("study", ("Estudios bíblicos", "Bible Studies"), ("estudios", "studies"), "📖"),
         ("series", ("Series en video", "Video Series"), ("series", "series"), "🎬"),
         ("prayer", ("Oración", "Prayer"), ("oracion", "prayer"), "🙏"),
+        ("discipleship", ("Discipulado", "Discipleship"), ("discipulado", "discipleship"), "👣"),
+        ("evangelism", ("Evangelismo", "Evangelism"), ("evangelismo", "evangelism"), "📣"),
+        ("family", ("Familia", "Family"), ("familia", "family"), "🏠"),
+        ("leadership", ("Liderazgo", "Leadership"), ("liderazgo", "leadership"), "🧭"),
+        ("worship", ("Adoración", "Worship"), ("adoracion", "worship"), "🎵"),
         ("books", ("Libros", "Books"), ("libros", "books"), "📚")]
 
 def i(lang): return 0 if lang == "es" else 1
