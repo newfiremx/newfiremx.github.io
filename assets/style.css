@@ -282,3 +282,26 @@ section{padding-block:80px}
 .st-prayer{background:var(--white);border:3px solid var(--line);border-radius:16px;padding:24px 26px;font-style:italic}
 .st-prayer p{margin:0}
 @media (max-width:560px){.study{font-size:21px}.st-verse{padding:18px;font-size:21px}}
+
+/* home: libro + podcast lado a lado */
+.feature{padding-block:64px 72px}
+.fh2{font-size:clamp(32px,4vw,46px);margin-bottom:36px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch}
+.fgrid > *{min-width:0}
+.fcard{display:flex;flex-direction:column;gap:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:32px}
+.fcard .eyebrow{margin:0}
+.fhead{display:flex;gap:20px;align-items:center;min-height:150px}
+.fhead > div{min-width:0}
+.fcover{width:100px;height:auto;border-radius:4px;box-shadow:0 10px 26px rgba(0,0,0,.5);flex:none}
+.fcard h2{font-size:clamp(28px,2.8vw,36px);margin:0 0 8px;color:#fff}
+.fsub{font:italic 600 21px/1.35 var(--display);color:var(--gold);margin:0}
+.fby{font:800 16px/1.2 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#f3e4d2;margin:8px 0 0}
+.fdesc{color:#f6e9da;margin:0}
+.fcard .vcard figcaption{color:#fff;font-size:20px}
+.fcard .yt{color:var(--gold)}
+.fcard video{width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;display:block}
+.fbtns{display:flex;flex-direction:column;gap:14px;margin-top:auto}
+.fbtns .btn{width:100%}
+@media (max-width:900px){.fgrid{grid-template-columns:1fr}.fhead{min-height:0}}
+@media (max-width:560px){.fcard{padding:22px}.fcover{width:84px}}
+@media (min-width:901px){@supports (grid-template-rows:subgrid){.fcard{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:20px}.fhead{min-height:0}.fbtns{margin-top:0;align-self:end}}}

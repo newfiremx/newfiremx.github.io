@@ -245,6 +245,32 @@ def pod_home(lang):
             f'<p class="more-row"><a class="btn btn-gold" href="{{root}}podcast/">{"Ver todos los episodios" if es else "See all episodes"} →</a></p></div>'
             f'<div>{vid}</div></div></section>')
 
+def feature_strip(lang):
+    """Franja del inicio: libro El Forastero y podcast, lado a lado, en dos tarjetas iguales."""
+    es = lang == "es"; B = BOOK[lang]; P = POD[lang]
+    book_url = "{root}" + ("recursos/el-forastero-en-casa-de-zacarias/" if es else "resources/the-stranger-in-zechariahs-house/")
+    ep = next((x for x in P["eps"] if x["yt"]), None)
+    ep_label = "Episodio" if es else "Episode"
+    vid = player(ep["yt"], f'{ep_label} {ep["n"]} · {ep["t"]}', lang) if ep else ""
+    amz = (f'<a class="btn btn-light" href="{P["amazon"]}" target="_blank" rel="noopener">{"Escuchar en Amazon Music" if es else "Listen on Amazon Music"}</a>' if P["amazon"] else "")
+    book = f'''<article class="fcard">
+<p class="eyebrow">📖 {"Nuevo libro · Ya a la venta" if es else "New book · Now available"}</p>
+<div class="fhead"><img class="fcover" src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900">
+<div><h2>{B["title"]}</h2><p class="fsub">{B["sub"]}</p><p class="fby">{"por" if es else "by"} Carlos Rulo</p></div></div>
+<p class="fdesc">{"Un joven despierta en Judea, diez años antes de Cristo, a la puerta de Zacarías y Elisabet. Una novela fiel a las Escrituras." if es else "A young man wakes up in Judea, ten years before Christ, at the door of Zechariah and Elisabeth. A novel faithful to the Scriptures."}</p>
+<figure class="vcard"><figcaption>{"Video del libro (1 minuto)" if es else "Book trailer (1 minute)"}</figcaption>
+<video controls preload="none" playsinline poster="{{up}}assets/forastero/{B["video"].replace(".mp4", ".jpg")}"><source src="{{up}}assets/forastero/{B["video"]}" type="video/mp4"></video></figure>
+<div class="fbtns"><a class="btn btn-gold" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a>
+<a class="btn btn-light" href="{book_url}">{"Leer más sobre el libro" if es else "Read more about the book"}</a></div></article>'''
+    pod = f'''<article class="fcard">
+<p class="eyebrow">🎙️ Podcast NewFire</p>
+<div class="fhead"><div><h2>{P["name"]}</h2><p class="fsub">{P["hosts"]}</p></div></div>
+<p class="fdesc">{P["desc"].split(". ")[0]}.</p>
+{vid}
+<div class="fbtns"><a class="btn btn-spotify" href="https://open.spotify.com/show/{P["spotify_id"]}" target="_blank" rel="noopener">{WAVES} {"Escuchar en Spotify" if es else "Listen on Spotify"}</a>{amz}
+<a class="btn btn-gold" href="{{root}}podcast/">{"Ver todos los episodios" if es else "See all episodes"} →</a></div></article>'''
+    return f'<section class="feature band on-dark"><div class="wrap"><h2 class="center fh2">{"Lo nuevo de NewFire" if es else "New from NewFire"}</h2><div class="fgrid">{book}{pod}</div></div></section>'
+
 def pod_page(lang):
     es = lang == "es"; P = POD[lang]
     ep_label = "Episodio" if es else "Episode"
@@ -468,13 +494,13 @@ for lang in ("es", "en"):
     tiles_html = "".join(f'<a class="tile" href="{h}"><span class="ti" aria-hidden="true">{ic}</span><span class="tt">{t}</span><span class="td">{d}</span></a>' for ic, t, d, h in tiles)
     feat = [r for r in RES if status(r, lang) == "video"][:3]
     latest = [v for r in RES for v in r["videos"][lang]][:2]
-    home = book_block(lang) + hero("hero-home.jpg",
+    home = hero("hero-home.jpg",
         "Bienvenidos a NewFire México" if es else "Welcome to NewFire",
         ("Encendiendo Corazones <em>para Cristo</em>" if es else "Setting Hearts on Fire <em>for Christ</em>"),
         ("Estudios bíblicos, videos y oraciones gratis, en español e inglés." if es else "Free Bible studies, videos, and prayers in English and Spanish."),
-        f'<div class="actions">{big_btn(R + vid_s, ("▶ Ver los videos" if es else "▶ Watch the videos"))}{big_btn(R + res_s, ("Ver los recursos" if es else "See the resources"), "light")}</div>', page=False)
+        f'<div class="actions">{big_btn(R + vid_s, ("▶ Ver los videos" if es else "▶ Watch the videos"))}{big_btn(R + res_s, ("Ver los recursos" if es else "See the resources"), "light")}</div>', page=False) + feature_strip(lang)
     home += f'''<section class="tiles-sec"><div class="wrap"><h2 class="center">{"¿Qué quieres hacer hoy?" if es else "What would you like to do today?"}</h2>
-<div class="tiles">{tiles_html}</div></div></section>''' + pod_home(lang) + pins_block(lang)
+<div class="tiles">{tiles_html}</div></div></section>''' + pins_block(lang)
     home += verse("“Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.”" if es else
                   "“For I know the plans I have for you,” declares the Lord, “plans to prosper you and not to harm you, plans to give you hope and a future.”",
                   "Jeremías 29:11" if es else "Jeremiah 29:11")
