@@ -37,6 +37,7 @@ a{color:var(--flame)}
 .lang-switch{order:3;font:800 18px/1 var(--ui);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:12px;padding:12px 16px;min-height:52px;display:flex;align-items:center;gap:8px;background:var(--white)}
 .lang-switch:hover{background:var(--ink);color:#fff}
 @media (max-width:900px){
+  .site-header{position:static}
   .lang-switch{order:2;margin-left:auto}
   .nav{order:3;width:100%;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
   .nav a{justify-content:center;padding:10px 8px;font-size:18px;border:2px solid var(--line);background:var(--white)}
@@ -305,3 +306,24 @@ section{padding-block:80px}
 @media (max-width:900px){.fgrid{grid-template-columns:1fr}.fhead{min-height:0}}
 @media (max-width:560px){.fcard{padding:22px}.fcover{width:84px}}
 @media (min-width:901px){@supports (grid-template-rows:subgrid){.fcard{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:20px}.fhead{min-height:0}.fbtns{margin-top:0;align-self:end}}}
+/* Historias para leer (Dios te ha visto) */
+.card-sub{font-style:italic;color:var(--muted);margin:-6px 0 10px}
+.story-head{text-align:center;margin-bottom:26px}
+.story-title{letter-spacing:.04em}
+.story-sub{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(24px,3vw,30px);color:var(--flame);margin:4px 0 14px}
+.ep-card{display:flex;gap:28px;align-items:center;background:var(--white);border:3px solid var(--line);border-radius:20px;padding:24px;margin:24px 0}
+.ep-cover{width:230px;max-width:40%;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.ep-info p{font-size:20px}
+.ep-n{font-weight:800;color:var(--flame);text-transform:uppercase;letter-spacing:.08em;margin:0}
+.ep-t{margin:4px 0 12px}
+.story-toc{background:var(--white);border:3px solid var(--line);border-radius:20px;padding:22px 26px;margin:24px 0}
+.story-toc h2{font-size:26px;margin:0 0 10px}
+.story-toc ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.story-toc a{display:block;padding:10px 4px;font-size:20px;font-weight:600}
+.story-ch{text-align:center;font-size:clamp(28px,3.2vw,36px);margin:56px 0 4px;scroll-margin-top:20px}
+.story-ch span{color:var(--flame)}
+.orn{text-align:center;color:var(--flame);font-size:24px;margin:0 0 18px}
+.story-epi{text-align:center}
+.story-end{text-align:center;font-family:"Playfair Display",serif;font-size:30px;font-weight:700;margin:40px 0 10px}
+@media (max-width:700px){.ep-card{flex-direction:column;text-align:center}.ep-cover{max-width:70%;width:260px}.story-toc ol{grid-template-columns:1fr}}
+@media (min-width:901px){.story-ch{scroll-margin-top:110px}}

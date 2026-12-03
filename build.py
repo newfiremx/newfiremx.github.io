@@ -146,6 +146,14 @@ RES = [
            ("Z8reQHE-NhM", "Episode 2: The Kidnapped Girl at the Bayonne Factory"),
            ("EGjUzyNCmps", "Episode 3: “Why Me, Lord?” A Boy Called Like Samuel"),
            ("USyIMdNjq-Y", "Episode 4: The Son He Threw Out… and the 19 Letters He Never Sent")])),
+ dict(slug=("dios-te-ha-visto", "god-has-seen-you"), cat="stories", only="es",
+      t=("Dios te ha visto", "God Has Seen You"),
+      d=("Historias para leer: un mensajero de Dios visita a una persona que cree que nadie la ve. Episodio 1: La mujer del tianguis.",
+         ""),
+      story=dict(sub="Historias del Mensajero Daniel",
+        eps=[dict(n=1, t="La mujer del tianguis", data="dios-te-ha-visto-ep01", file="dios-te-ha-visto-ep01-la-mujer-del-tianguis",
+                  cover="dios-te-ha-visto-ep01-portada.jpg", verse=("Tú eres el Dios de la vista.", "Génesis 16:13"))]),
+      videos=dict(es=[], en=[])),
  dict(slug=("el-forastero-en-casa-de-zacarias", "the-stranger-in-zechariahs-house"), cat="books", book=True,
       t=("El Forastero en Casa de Zacarías", "The Stranger in Zechariah's House"),
       d=("Novela histórica cristiana de Carlos Rulo. Un joven despierta en Judea, diez años antes de Cristo, a la puerta de Zacarías y Elisabet.",
@@ -343,6 +351,7 @@ EXTRA_VIDEOS = dict(
 
 CATS = [("study", ("Estudios bíblicos", "Bible Studies"), ("estudios", "studies"), "📖"),
         ("series", ("Series en video", "Video Series"), ("series", "series"), "🎬"),
+        ("stories", ("Historias para leer", "Stories to Read"), ("historias", "stories"), "✨"),
         ("prayer", ("Oración", "Prayer"), ("oracion", "prayer"), "🙏"),
         ("discipleship", ("Discipulado", "Discipleship"), ("discipulado", "discipleship"), "👣"),
         ("evangelism", ("Evangelismo", "Evangelism"), ("evangelismo", "evangelism"), "📣"),
@@ -354,6 +363,8 @@ CATS = [("study", ("Estudios bíblicos", "Bible Studies"), ("estudios", "studies
 def i(lang): return 0 if lang == "es" else 1
 
 def status(r, lang):
+    if r.get("only") and r["only"] != lang: return "hidden"
+    if r.get("story"): return "story"
     if r.get("book"): return "book"
     if r["videos"][lang]: return "video"
     if r.get("files"): return "files"
@@ -439,16 +450,19 @@ def res_card(r, lang):
     label = {"video": (f"Ver {'el video' if n == 1 else f'los {n} videos'}" if es else f"Watch {'the video' if n == 1 else f'the {n} videos'}"),
              "ask": "Pedir este estudio" if es else "Request this study",
              "files": "Leer el estudio" if es else "Read the study",
+             "story": "Leer la historia" if es else "Read the story",
              "soon": "Ver detalles" if es else "See details",
              "book": "Ver el libro" if es else "See the book"}[st]
     badge = {"video": (f"▶ {n} video{'s' if n > 1 else ''}"),
              "ask": "✉ " + ("Por correo" if es else "By email"),
              "files": "📖 " + ("Para leer aquí o imprimir" if es else "Read here or print"),
+             "story": "📖 " + ("Para leer aquí o imprimir" if es else "Read here or print"),
              "soon": "Próximamente" if es else "Coming soon",
              "book": "★ " + ("Ya a la venta" if es else "Now available")}[st]
     href = "{root}" + ("recursos/" if es else "resources/") + r["slug"][i(lang)] + "/"
+    sub = f'<p class="card-sub">{e(r["story"]["sub"])}</p>' if r.get("story") else ""
     return (f'<a class="card res" href="{href}"><span class="badge-s st-{st}">{badge}</span>'
-            f'<h3>{r["t"][i(lang)]}</h3><p>{r["d"][i(lang)]}</p><span class="btn btn-flame">{label} →</span></a>')
+            f'<h3>{r["t"][i(lang)]}</h3>{sub}<p>{r["d"][i(lang)]}</p><span class="btn btn-flame">{label} →</span></a>')
 
 
 # ---------------- Estudios escritos (texto completo en la página) ----------------
@@ -472,6 +486,33 @@ def study_html(name, lang):
         elif k == "prayer": out += f'<div class="st-prayer"><p>{md(b[1])}</p></div>'
     return f'<article class="study">{out}</article>'
 
+# ---------------- Historias para leer (texto completo en la página) ----------------
+# El texto vive en datos/historias/<data>.json: lista de capítulos {n, t, ps}. Es el mismo texto del PDF.
+def story_page(r, lang, back):
+    S = r["story"]
+    out = f'<section class="detail story-page"><div class="wrap narrow">{back}'
+    out += (f'<header class="story-head"><p class="eyebrow">Historias para leer</p><h1 class="story-title">{e(r["t"][0]).upper()}</h1>'
+            f'<p class="story-sub">{e(S["sub"])}</p><p class="intro">{e(r["d"][0])}</p></header>')
+    for ep in S["eps"]:
+        ch = json.load(open(os.path.join("datos", "historias", ep["data"] + ".json"), encoding="utf-8"))
+        f = "{up}assets/historias/" + ep["file"]
+        dl = (f'<div class="dl-row">{big_btn(f + ".pdf", "📄 Abrir en PDF")}'
+              f'{big_btn(f + ".docx", "📝 Descargar en Word", "outline")}</div>')
+        out += (f'<div class="ep-card"><img class="ep-cover" src="{{up}}assets/historias/{ep["cover"]}" alt="Portada del episodio {ep["n"]}: {e(ep["t"])}" loading="lazy">'
+                f'<div class="ep-info"><p class="ep-n">Episodio {ep["n"]}</p><h2 class="ep-t">{e(ep["t"])}</h2>'
+                f'<p>Puedes leer la historia completa aquí abajo. Si prefieres imprimirla o guardarla, tócala aquí:</p>{dl}</div></div>')
+        toc = "".join(f'<li><a href="#ep{ep["n"]}-{c["n"].lower()}">{c["n"]}. {e(c["t"])}</a></li>' for c in ch)
+        out += f'<nav class="story-toc" aria-label="Capítulos"><h2>Capítulos</h2><ol>{toc}</ol></nav>'
+        body = f'<blockquote class="st-verse story-epi">“{e(ep["verse"][0])}”<cite>{e(ep["verse"][1])}</cite></blockquote>'
+        for c in ch:
+            body += f'<h2 class="story-ch" id="ep{ep["n"]}-{c["n"].lower()}"><span>{c["n"]}.</span> {e(c["t"])}</h2><p class="orn" aria-hidden="true">❦</p>'
+            body += "".join(f'<p>{e(p)}</p>' for p in c["ps"])
+        body += '<p class="story-end">FIN</p>'
+        out += f'<article class="study story">{body}</article>'
+        out += (f'<div class="notice small"><p>¿Quieres imprimir esta historia o compartirla?</p>{dl}'
+                f'<p class="dl-help">PDF se abre en casi cualquier teléfono o computadora. Word sirve si tienes Microsoft Word.</p></div>')
+    return out + f'<p class="more-row">{back}</p></div></section>'
+
 def big_btn(href, text, kind="flame"):
     return f'<a class="btn btn-{kind}" href="{href}">{text}</a>'
 
@@ -481,7 +522,7 @@ for lang in ("es", "en"):
     R = "{root}"
     L = T[lang]
     res_s, vid_s, pod_s, about_s, contact_s = [s for s, _ in L["nav"][1:]]
-    ready = [r for r in RES if status(r, lang) != "soon"]
+    ready = [r for r in RES if status(r, lang) not in ("soon", "hidden")]
     soon = [r for r in RES if status(r, lang) == "soon"]
 
     # ---------- Inicio / Home ----------
@@ -542,6 +583,11 @@ for lang in ("es", "en"):
     back = f'<a class="back" href="{R}{res_s}">← {"Todos los recursos" if es else "All resources"}</a>'
     for r in RES:
         st = status(r, lang)
+        if st == "hidden": continue
+        if st == "story":
+            write(lang, res_path(r, "es"), "en/resources/", 1, f'{r["t"][i(lang)]} – {r["story"]["sub"]} – NewFire', r["d"][i(lang)],
+                  story_page(r, lang, back))
+            continue
         cat = next(c for c in CATS if c[0] == r["cat"])
         vids = r["videos"][lang]
         body = f'<section class="detail"><div class="wrap narrow">{back}<p class="eyebrow">{cat[1][i(lang)]}</p><h1>{r["t"][i(lang)]}</h1><p class="intro">{r["d"][i(lang)]}</p>'
