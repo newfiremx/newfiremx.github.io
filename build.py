@@ -6,6 +6,11 @@
 import os, shutil, html, json, datetime
 from PIL import Image
 
+import hashlib
+# Versión de los archivos de estilo y script: cambia sola cuando cambian, para que el navegador no use una copia vieja.
+CSS_V = hashlib.md5(open("assets/style.css", "rb").read()).hexdigest()[:8]
+JS_V = hashlib.md5(open("assets/site.js", "rb").read()).hexdigest()[:8]
+
 WEB3FORMS_KEY = ""  # clave de Web3Forms; vacía = el formulario abre la app de correo
 
 T = {
@@ -545,7 +550,7 @@ def write(lang, path_es, path_en, nav_idx, title, desc, body):
 <link rel="alternate" hreflang="en" href="https://newfire.mx/{path_en}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Nunito:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}assets/style.css">
+<link rel="stylesheet" href="{up}assets/style.css?v={CSS_V}">
 </head>
 <body>
 <a class="skip" href="#main">{L['skip']}</a>
@@ -562,7 +567,7 @@ def write(lang, path_es, path_en, nav_idx, title, desc, body):
 <div><h2 class="fh">{L['nav_h']}</h2><ul>{fnav}</ul></div>
 <div><h2 class="fh">{L['contact_h']}</h2><ul><li>{L['country']}</li><li><a href="mailto:info@newfire.mx">info@newfire.mx</a></li></ul></div>
 </div><div class="copy">{L['rights']}</div></footer>
-<script src="{up}assets/site.js"></script>
+<script src="{up}assets/site.js?v={JS_V}"></script>
 </body>
 </html>
 """
