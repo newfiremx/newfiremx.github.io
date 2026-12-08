@@ -327,3 +327,39 @@ section{padding-block:80px}
 .story-end{text-align:center;font-family:"Playfair Display",serif;font-size:30px;font-weight:700;margin:40px 0 10px}
 @media (max-width:700px){.ep-card{flex-direction:column;text-align:center}.ep-cover{max-width:70%;width:260px}.story-toc ol{grid-template-columns:1fr}}
 @media (min-width:901px){.story-ch{scroll-margin-top:110px}}
+
+/* Novelas: página de la sección y secciones que explican el libro */
+.novels{padding-block:48px 72px}
+.novel{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:44px;align-items:center;background:var(--white);border:2px solid var(--line);border-radius:22px;padding:34px;margin-top:36px}
+.novel > *{min-width:0}
+.novel-cover img{width:100%;height:auto;border-radius:6px;box-shadow:0 16px 40px rgba(43,22,7,.35)}
+.novel h2{margin-bottom:.2em}
+.novel .actions{margin-top:22px}
+.soon-h{margin-top:64px}
+.novel.soon-novel{grid-template-columns:1fr;background:var(--paper-2)}
+@media (max-width:760px){.novel{grid-template-columns:1fr;gap:26px;padding:24px}.novel-cover{max-width:240px;margin:0 auto}}
+.about-book{padding-block:56px 24px}
+.about-book h2{margin-top:1.5em}
+.about-book h2:first-child{margin-top:0}
+.marks,.who{padding-left:0;list-style:none;margin:0 0 1em}
+.marks li{background:var(--white);border-left:6px solid var(--gold);border-radius:10px;padding:16px 20px;margin-bottom:12px}
+.marks strong{font-family:var(--ui);color:var(--flame)}
+.who li{padding:6px 0 6px 38px;position:relative}
+.who li::before{content:"✓";position:absolute;left:6px;color:var(--flame);font:800 22px/1.5 var(--ui)}
+.small-note{font-size:18px;color:var(--muted);font-style:italic}
+.reader{text-align:left;margin-top:40px}
+.reader h2{text-align:center}
+.reader p{font-size:22px;color:var(--ink)}
+.reader .by{font:800 17px/1.3 var(--ui);letter-spacing:.06em;color:var(--flame);text-align:right;margin-top:1.2em}
+.excerpt{background:var(--white);border:2px solid var(--line);border-radius:18px;padding:30px 34px}
+.excerpt p{font-size:22px}
+.excerpt .more{font:700 18px/1.4 var(--ui);color:var(--muted);margin:1.2em 0 0}
+.faq details{background:var(--white);border:2px solid var(--line);border-radius:14px;margin-bottom:12px}
+.faq summary{cursor:pointer;padding:18px 22px;font:800 21px/1.35 var(--ui);color:var(--ink);min-height:60px}
+.faq details[open] summary{color:var(--flame)}
+.faq details p{padding:0 22px 20px;margin:0}
+.buy-again{padding-block:60px;margin-top:56px}
+.buy-again .actions{justify-content:center;margin:26px 0 22px}
+.buy-again .eds{justify-content:center}
+.book .vcard figcaption{color:#fff}
+.book .vcard .yt{color:var(--gold)}

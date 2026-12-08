@@ -10,13 +10,13 @@ WEB3FORMS_KEY = ""  # clave de Web3Forms; vacía = el formulario abre la app de 
 
 T = {
  "es": dict(
-  base="", nav=[("", "Inicio"), ("recursos/", "Recursos"), ("videos/", "Videos"), ("podcast/", "Podcast"), ("nosotros/", "Nosotros"), ("contacto/", "Contacto")],
+  base="", nav=[("", "Inicio"), ("recursos/", "Recursos"), ("novelas/", "Novelas"), ("videos/", "Videos"), ("podcast/", "Podcast"), ("nosotros/", "Nosotros"), ("contacto/", "Contacto")],
   footer_tag="Encendiendo corazones para Cristo en Estados Unidos, México y Sudamérica.",
   nav_h="Páginas", contact_h="Contacto", country="México", rights="© 2026 NewFire. Todos los derechos reservados.",
   other="English", other_label="Ver esta página en inglés", skip="Saltar al contenido",
  ),
  "en": dict(
-  base="en/", nav=[("", "Home"), ("resources/", "Resources"), ("videos/", "Videos"), ("podcast/", "Podcast"), ("about/", "About"), ("contact/", "Contact")],
+  base="en/", nav=[("", "Home"), ("resources/", "Resources"), ("novels/", "Novels"), ("videos/", "Videos"), ("podcast/", "Podcast"), ("about/", "About"), ("contact/", "Contact")],
   footer_tag="Igniting hearts for Christ across the United States, Mexico, and South America.",
   nav_h="Pages", contact_h="Contact", country="Mexico", rights="© 2026 NewFire. All rights reserved.",
   other="Español", other_label="View this page in Spanish", skip="Skip to content",
@@ -216,7 +216,7 @@ RES = [
 # Libro destacado: El Forastero (a la venta en Amazon desde el 22 nov 2026).
 BOOK = dict(
  es=dict(title="El Forastero en Casa de Zacarías", sub="Gershom: Una novela de los tiempos de Cristo",
-   cover="forastero-es.jpg", video="promo-es.mp4",
+   cover="forastero-es.jpg", video="promo-es.mp4", yt="3nqB0s7_Hbw",
    main="https://www.amazon.com/dp/B0HSF4Q2YW",
    eds=[("Tapa blanda", "https://www.amazon.com/dp/B0HSJ2KTLB"), ("Tapa dura", "https://www.amazon.com/dp/B0HSF4Q2YW"), ("Kindle (libro digital)", "https://www.amazon.com/dp/B0HSF86D9Y")],
    desc=["Una noche, a las 2:03 de la mañana, Franco, estudiante de ingeniería, se queda dormido leyendo un versículo que no entiende: «Peregrino soy en tierra ajena».",
@@ -224,7 +224,7 @@ BOOK = dict(
          "Allí aprenderá a trabajar con las manos, a orar, a callar y a esperar. Verá a un anciano quedarse sin voz, a una muchacha de Nazaret llegar por el camino y a un niño crecer mirando el desierto.",
          "Una novela fiel a las Escrituras: imagina en los silencios de la Biblia, sin contradecir jamás lo que la Biblia dice. Cada capítulo termina con una nota del autor que separa lo que ocurrió, lo que es probable y lo que fue imaginado."]),
  en=dict(title="The Stranger in Zechariah's House", sub="Gershom: A Novel of the Time of Christ",
-   cover="forastero-en.jpg", video="promo-en.mp4",
+   cover="forastero-en.jpg", video="promo-en.mp4", yt="ueYrdaTZGOI",
    main="https://www.amazon.com/dp/B0HSFV153S",
    eds=[("Paperback", "https://www.amazon.com/dp/B0HSFNQWYW"), ("Hardcover", "https://www.amazon.com/dp/B0HSFV153S"), ("Kindle (ebook)", "https://www.amazon.com/dp/B0HSFT46QZ")],
    desc=["One night, at 2:03 in the morning, Frank, an engineering student, falls asleep reading a verse he does not understand: “I have been a stranger in a strange land.”",
@@ -240,6 +240,12 @@ def book_block(lang, full=False):
     eds = "".join(f'<a class="ed" href="{u}" target="_blank" rel="noopener">{n} ↗</a>' for n, u in B["eds"])
     more = "" if full else f'<a class="btn btn-light" href="{{root}}{"recursos/el-forastero-en-casa-de-zacarias/" if es else "resources/the-stranger-in-zechariahs-house/"}">{"Leer más sobre el libro" if es else "Read more about the book"}</a>'
     head = "h1" if full else "h2"
+    if full:
+        promo = f'<div class="wrap promo"><h2>{"Mira el video del libro" if es else "Watch the book trailer"}</h2>' + player(B["yt"], ("Una voz lo llama por un nombre que no es el suyo" if es else "A voice calls him by a name that is not his own"), lang, big=True) + "</div>"
+    else:
+        promo = (f'<div class="wrap promo"><h2>{"Mira el video del libro" if es else "Watch the book trailer"}</h2>'
+                 f'<video controls preload="none" playsinline poster="{{up}}assets/forastero/{B["video"].replace(".mp4", ".jpg")}"><source src="{{up}}assets/forastero/{B["video"]}" type="video/mp4"></video>'
+                 f'<p class="vnote">{"Toca el botón ▶ para ver el video (1 minuto)." if es else "Tap the ▶ button to watch the video (1 minute)."}</p></div>')
     return f'''<section class="book band on-dark"><div class="wrap book-grid">
 <div class="book-cover"><img src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900"></div>
 <div class="book-info"><p class="new-badge">★ {"Nuevo libro · Ya a la venta en Amazon" if es else "New book · Now on Amazon"}</p>
@@ -249,9 +255,102 @@ def book_block(lang, full=False):
 <p class="eds-h">{"Elige tu edición:" if es else "Choose your edition:"}</p><div class="eds">{eds}</div>
 <p class="ship">{"Se envía a México y a todo el mundo." if es else "Ships to the United States, Mexico and worldwide."}</p></div>
 </div>
-<div class="wrap promo"><h2>{"Mira el video del libro" if es else "Watch the book trailer"}</h2>
-<video controls preload="none" playsinline poster="{{up}}assets/forastero/{B["video"].replace(".mp4", ".jpg")}"><source src="{{up}}assets/forastero/{B["video"]}" type="video/mp4"></video>
-<p class="vnote">{"Toca el botón ▶ para ver el video (1 minuto)." if es else "Tap the ▶ button to watch the video (1 minute)."}</p></div></section>'''
+{promo}</section>'''
+
+# Secciones que explican la novela (debajo de la ficha del libro). Textos tomados del propio libro:
+# "Al lector", la primera "Nota del autor", el comienzo del capítulo 1 y "Sobre el autor".
+ABOUT = dict(
+ es=dict(
+  kind_h="Qué clase de libro es",
+  kind=["Es una novela, no un estudio bíblico. Cuenta la historia de Franco, un joven de nuestro tiempo que una noche despierta en las montañas de Judea, frente a la casa del sacerdote Zacarías y de su esposa Elisabet.",
+        "La historia de Franco es imaginada. La de Zacarías, Elisabet y el hijo que esperan está en el primer capítulo del evangelio de Lucas, y la novela camina detrás de ella sin cambiarle nada."],
+  rule_h="La Biblia es primero",
+  rule="En esta novela se inventa con una sola regla: solo en los silencios de la Biblia, y nunca contra lo que la Biblia dice. Por eso cada capítulo termina con una «Nota del autor» que separa tres cosas. Así se ve en el capítulo 1:",
+  marks=[("Esto ocurrió", "Moisés huyó a la tierra de Madián y a su hijo le puso por nombre Gersom, «porque dijo: Peregrino soy en tierra ajena» (Éxodo 2:15–22)."),
+         ("Esto es probable", "El nombre hebreo es Gershom, y el texto lo une con la palabra gēr, «forastero»: el que vive en tierra que no es suya."),
+         ("Esto lo imaginé", "Franco, sus amigos de la universidad y la voz que lo llama «Gershom» tres noches seguidas.")],
+  rule_note="Las citas bíblicas siguen la Reina-Valera 1909.",
+  who_h="Para quién es",
+  who=["Para quien ama la Biblia y quiere imaginar cómo era vivir en aquellos días.", "Para quien alguna vez se ha sentido forastero.", "Para regalar a alguien que disfruta una buena historia de fe."],
+  reader_h="Del autor, al lector",
+  reader=["Alguna vez, en una plática entre amigos, alguien ha dicho: «Me habría gustado vivir en los tiempos de Cristo». Lo decimos con el corazón, pero casi nunca nos detenemos a pensar lo que eso significaría: llegar a una tierra extraña sin lengua, sin dinero, sin nombre y sin nadie que nos conozca. Llegar como forasteros.",
+          "Es una novela, y en ella se inventa. Pero se inventa con una regla: solo en los silencios de la Biblia, y nunca contra lo que la Biblia dice. La Palabra es primero; la novela solo camina detrás de ella.",
+          "Si al terminar este libro sientes deseos de abrir tu Biblia y leer tú mismo el primer capítulo de Lucas, este forastero habrá cumplido su propósito."],
+  reader_by="Carlos Rulo, en «Al lector»",
+  start_h="Lee el comienzo", start_sub="Capítulo 1 · Gershom, Gershom",
+  start=["La primera vez que oyó la voz, Franco pensó que era el vecino.",
+         "Abrió los ojos en la oscuridad del cuarto y se quedó quieto, escuchando. El aire acondicionado zumbaba junto a la ventana. En algún lugar del edificio una tubería golpeó dos veces. Nada más.",
+         "Pero alguien había dicho un nombre. Estaba seguro. Una voz clara, sin prisa, muy cerca, como si quien hablaba estuviera sentado en la orilla de la cama.",
+         "—Gershom… Gershom…"],
+  start_more="La historia sigue en el libro.",
+  faq_h="Preguntas frecuentes",
+  faq=[("¿Es fiel a la Biblia?", "Sí. Lo que la Biblia cuenta se respeta tal como está escrito. Lo que la novela imagina ocurre solo donde la Biblia guarda silencio, y la «Nota del autor» de cada capítulo te dice con claridad qué es cada cosa."),
+       ("¿Qué versión de la Biblia usa?", "La Reina-Valera 1909 en la edición en español y la King James Version en la edición en inglés."),
+       ("¿Está en inglés?", "Sí. Se llama “The Stranger in Zechariah’s House”. Toca el botón «English», arriba de esta página, para verla."),
+       ("¿En qué formatos se consigue?", "En tapa blanda, tapa dura y Kindle (libro digital), en Amazon."),
+       ("¿Habrá audiolibro?", "Lo estamos preparando. Lo anunciaremos aquí cuando esté listo.")],
+  author_h="Sobre el autor",
+  author=["Carlos Rulo es cristiano desde la década de los ochenta. Confiesa que ha descansado en pastos verdes y ha pasado por el desierto, en un recorrido que lo ha traído hasta aquí: hoy es el creador de NEWFIRE, donde cuenta historias de fe en situaciones de la vida diaria.",
+          "La historia de este libro la llevaba en el corazón, con esperanza, mucho antes de escribirla. La imagen de estar frente a Jesucristo, en su tierra, se le quedó grabada, y muchas veces, como a Franco, lo despertó a las dos de la mañana."],
+  buy_h="Empieza a leerla hoy"),
+ en=dict(
+  kind_h="What kind of book it is",
+  kind=["It is a novel, not a Bible study. It tells the story of Frank, a young man of our own time who wakes up one night in the hill country of Judea, in front of the house of the priest Zechariah and his wife Elisabeth.",
+        "Frank’s story is imagined. The story of Zechariah, Elisabeth and the son they are waiting for is in the first chapter of the Gospel of Luke, and the novel walks behind it without changing anything."],
+  rule_h="The Bible comes first",
+  rule="In this novel things are imagined by one rule: only in the silences of the Bible, and never against what the Bible says. That is why each chapter ends with an “Author’s Note” that separates three things. This is how it looks in chapter 1:",
+  marks=[("This happened", "Moses fled to the land of Midian and called his son Gershom, “for he said, I have been a stranger in a strange land” (Exodus 2:15–22)."),
+         ("This is likely", "The Hebrew name is Gershom, and the text ties it to the word gēr, “stranger”: one who lives in a land that is not his own."),
+         ("This I imagined", "Frank, his college friends, and the voice calling “Gershom” three nights in a row.")],
+  rule_note="Scripture quotations follow the King James Version.",
+  who_h="Who it is for",
+  who=["For those who love the Bible and want to imagine what it was like to live in those days.", "For anyone who has ever felt like a stranger.", "As a gift for someone who enjoys a good story of faith."],
+  reader_h="From the author, to the reader",
+  reader=["At some time, in a conversation among friends, someone has said: “I would have liked to live in the time of Christ.” We say it from the heart, but we almost never stop to think what that would mean: to arrive in a strange land without the language, without money, without a name, and without anyone who knows us. To arrive as strangers.",
+          "It is a novel, and in it things are imagined. But they are imagined by one rule: only in the silences of the Bible, and never against what the Bible says. The Word comes first; the novel only walks behind it.",
+          "If, when you finish this book, you feel the desire to open your Bible and read the first chapter of Luke for yourself, this stranger will have fulfilled his purpose."],
+  reader_by="Carlos Rulo, in “To the Reader”",
+  start_h="Read the beginning", start_sub="Chapter 1 · Gershom, Gershom",
+  start=["The first time he heard the voice, Frank thought it was the neighbor.",
+         "He opened his eyes in the darkness of his room and lay still, listening. The air conditioner hummed by the window. Somewhere in the building a pipe knocked twice. Nothing else.",
+         "But someone had said a name. He was sure of it."],
+  start_more="The story continues in the book.",
+  faq_h="Frequently asked questions",
+  faq=[("Is it faithful to the Bible?", "Yes. What the Bible tells is respected just as it is written. What the novel imagines happens only where the Bible is silent, and the “Author’s Note” in each chapter tells you plainly which is which."),
+       ("Which Bible version does it use?", "The King James Version in the English edition and the Reina-Valera 1909 in the Spanish edition."),
+       ("Is it available in Spanish?", "Yes. It is called «El Forastero en Casa de Zacarías». Tap the “Español” button at the top of this page to see it."),
+       ("Which formats can I get?", "Paperback, hardcover and Kindle (ebook), on Amazon."),
+       ("Will there be an audiobook?", "We are preparing it. We will announce it here when it is ready.")],
+  author_h="About the author",
+  author=["Carlos Rulo has been a Christian since the 1980s. He confesses that he has rested in green pastures and has passed through the wilderness, on a journey that has brought him here: today he is the creator of NEWFIRE, where he tells stories of faith in the situations of daily life.",
+          "He carried the story of this book in his heart, with hope, long before he wrote it. The image of standing before Jesus Christ, in his own land, stayed fixed in him, and many times, as with Frank, it woke him at two in the morning."],
+  buy_h="Start reading it today"),
+)
+
+def book_about(lang):
+    es = lang == "es"; A = ABOUT[lang]; B = BOOK[lang]
+    ps = lambda xs: "".join(f"<p>{x}</p>" for x in xs)
+    marks = "".join(f'<li><strong>{a}.</strong> {b}</li>' for a, b in A["marks"])
+    who = "".join(f"<li>{x}</li>" for x in A["who"])
+    faq = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in A["faq"])
+    voz = "{root}" + ("recursos/la-voz-que-estremece-los-huesos/" if es else "resources/the-voice-that-shakes-the-bones/")
+    nxt = (f'<p>Es autor de la trilogía <a href="{voz}">«La Voz que Estremece los Huesos»</a>, que narra el recorrido de la Palabra de Dios a través de los siglos.</p>' if es else
+           f'<p>He is the author of the trilogy <a href="{voz}">The Voice That Shakes the Bones</a>, which tells the journey of the Word of God through the centuries.</p>')
+    eds = "".join(f'<a class="ed" href="{u}" target="_blank" rel="noopener">{n} ↗</a>' for n, u in B["eds"])
+    return f"""<section class="about-book"><div class="wrap narrow">
+<h2>{A["kind_h"]}</h2>{ps(A["kind"])}
+<h2>{A["rule_h"]}</h2><p>{A["rule"]}</p><ul class="marks">{marks}</ul><p class="small-note">{A["rule_note"]}</p>
+<h2>{A["who_h"]}</h2><ul class="who">{who}</ul>
+</div></section>
+<section class="verse light reader"><div class="wrap narrow"><h2>{A["reader_h"]}</h2>{ps(A["reader"])}<p class="by">{A["reader_by"]}</p></div></section>
+<section class="about-book"><div class="wrap narrow">
+<h2>{A["start_h"]}</h2><div class="excerpt"><p class="eyebrow">{A["start_sub"]}</p>{ps(A["start"])}<p class="more">{A["start_more"]}</p></div>
+<h2>{A["faq_h"]}</h2><div class="faq">{faq}</div>
+<h2>{A["author_h"]}</h2>{ps(A["author"])}{nxt}
+</div></section>
+<section class="band on-dark buy-again"><div class="wrap center"><h2>{A["buy_h"]}</h2>
+<div class="actions"><a class="btn btn-gold" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a></div>
+<div class="eds">{eds}</div></div></section>"""
 
 # ---------------- Podcast ----------------
 # Ícono genérico de ondas de sonido (no es el logo oficial de Spotify).
@@ -569,7 +668,7 @@ for lang in ("es", "en"):
     es = lang == "es"
     R = "{root}"
     L = T[lang]
-    res_s, vid_s, pod_s, about_s, contact_s = [s for s, _ in L["nav"][1:]]
+    res_s, nov_s, vid_s, pod_s, about_s, contact_s = [s for s, _ in L["nav"][1:]]
     ready = [r for r in RES if status(r, lang) not in ("soon", "hidden")]
     soon = [r for r in RES if status(r, lang) == "soon"]
 
@@ -627,6 +726,26 @@ for lang in ("es", "en"):
     write(lang, "recursos/", "en/resources/", 1, "Recursos – NewFire" if es else "Resources – NewFire",
           "Recursos cristianos gratuitos." if es else "Free Christian resources.", resp)
 
+    # ---------- Novelas ----------
+    B = BOOK[lang]
+    book_url = R + ("recursos/el-forastero-en-casa-de-zacarias/" if es else "resources/the-stranger-in-zechariahs-house/")
+    voz_r = next(r for r in RES if r["slug"][0] == "la-voz-que-estremece-los-huesos")
+    novp = hero("hero-resources.jpg", "Novelas de NewFire" if es else "NewFire Novels", "Novelas" if es else "Novels",
+                "Historias que caminan detrás de la Biblia, sin cambiarle nada." if es else "Stories that walk behind the Bible, without changing anything.")
+    novp += f'''<section class="novels"><div class="wrap">
+<p class="lead center">{"En nuestras novelas se inventa con una sola regla: solo en los silencios de la Biblia, y nunca contra lo que la Biblia dice." if es else "In our novels things are imagined by one rule: only in the silences of the Bible, and never against what the Bible says."}</p>
+<article class="novel"><a class="novel-cover" href="{book_url}"><img src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900"></a>
+<div><p class="eyebrow">★ {"Ya a la venta en Amazon" if es else "Now on Amazon"}</p><h2>{B["title"]}</h2><p class="card-sub">{B["sub"]}</p>
+<p>{B["desc"][1]}</p>
+<div class="actions"><a class="btn btn-flame" href="{book_url}">{"Conocer la novela →" if es else "About the novel →"}</a><a class="btn btn-outline" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a></div></div></article>
+<h2 class="center soon-h">{"Próximamente" if es else "Coming soon"}</h2>
+<article class="novel soon-novel"><div><h3>{voz_r["t"][i(lang)]}</h3><p>{"Una trilogía que narra el recorrido de la Palabra de Dios a través de los siglos." if es else "A trilogy that tells the journey of the Word of God through the centuries."} {voz_r["d"][i(lang)].split(". ", 1)[1]}</p>
+<a class="btn btn-outline" href="{R}{res_path(voz_r, lang).split("/", 1)[1] if not es else res_path(voz_r, lang)}">{"Ver detalles" if es else "See details"}</a></div></article>
+</div></section>'''
+    novp += verse("«Amaréis pues al extranjero: porque extranjeros fuisteis vosotros en tierra de Egipto.»" if es else "“Love ye therefore the stranger: for ye were strangers in the land of Egypt.”", "Deuteronomio 10:19" if es else "Deuteronomy 10:19")
+    write(lang, "novelas/", "en/novels/", 2, "Novelas – NewFire" if es else "Novels – NewFire",
+          "Novelas cristianas de NewFire, fieles a las Escrituras." if es else "Christian novels from NewFire, faithful to the Scriptures.", novp)
+
     # ---------- Página de cada recurso ----------
     back = f'<a class="back" href="{R}{res_s}">← {"Todos los recursos" if es else "All resources"}</a>'
     for r in RES:
@@ -640,8 +759,9 @@ for lang in ("es", "en"):
         vids = r["videos"][lang]
         body = f'<section class="detail"><div class="wrap narrow">{back}<p class="eyebrow">{cat[1][i(lang)]}</p><h1>{r["t"][i(lang)]}</h1><p class="intro">{r["d"][i(lang)]}</p>'
         if st == "book":
-            write(lang, res_path(r, "es"), res_path(r, "en"), 1, f'{r["t"][i(lang)]} – NewFire', r["d"][i(lang)],
-                  f'<div class="wrap" style="padding-top:28px">{back}</div>' + book_block(lang, full=True))
+            nback = f'<a class="back" href="{R}{nov_s}">← {"Todas las novelas" if es else "All novels"}</a>'
+            write(lang, res_path(r, "es"), res_path(r, "en"), 2, f'{r["t"][i(lang)]} – NewFire', r["d"][i(lang)],
+                  f'<div class="wrap" style="padding-top:28px">{nback}</div>' + book_block(lang, full=True) + book_about(lang))
             continue
         if st == "video":
             if len(vids) > 1:
@@ -680,10 +800,10 @@ for lang in ("es", "en"):
     if EXTRA_VIDEOS[lang]:
         groups += (f'<section class="vgroup"><div class="wrap"><div class="vhead"><h2>{"Más enseñanzas" if es else "More teachings"}</h2></div>'
                    f'<div class="vgrid two">{"".join(player(v, t, lang) for v, t in EXTRA_VIDEOS[lang])}</div></div></section>')
-    write(lang, "videos/", "en/videos/", 2, "Videos – NewFire", "Videos de NewFire." if es else "NewFire videos.", vid + groups)
+    write(lang, "videos/", "en/videos/", 3, "Videos – NewFire", "Videos de NewFire." if es else "NewFire videos.", vid + groups)
 
     # ---------- Podcast ----------
-    write(lang, "podcast/", "en/podcast/", 3, f'Podcast {POD[lang]["name"]} – NewFire', POD[lang]["desc"], pod_page(lang))
+    write(lang, "podcast/", "en/podcast/", 4, f'Podcast {POD[lang]["name"]} – NewFire', POD[lang]["desc"], pod_page(lang))
 
     # ---------- Nosotros / About ----------
     vals = [("▲", "La Palabra de Dios" if es else "The Word of God", "Creemos que la Biblia es la Palabra inspirada de Dios, la autoridad final para la fe y la vida cristiana." if es else "We believe the Bible is the inspired Word of God, the ultimate authority for faith and Christian life."),
@@ -705,7 +825,7 @@ for lang in ("es", "en"):
 <section class="center"><div class="wrap"><h2>{"¿Quieres ser parte?" if es else "Want to be part of it?"}</h2>
 <p class="lead">{"Hay un lugar para ti en la familia NewFire." if es else "There is a place for you in the NewFire family."}</p>
 <p class="more-row">{big_btn(R + contact_s, ("✉ Escríbenos" if es else "✉ Write to us"))}</p></div></section>'''
-    write(lang, "nosotros/", "en/about/", 4, "Nosotros – NewFire" if es else "About – NewFire", "Quiénes somos." if es else "Who we are.", about)
+    write(lang, "nosotros/", "en/about/", 5, "Nosotros – NewFire" if es else "About – NewFire", "Quiénes somos." if es else "Who we are.", about)
 
     # ---------- Contacto / Contact ----------
     opts = [("resources", "Pedir un recurso o estudio" if es else "Request a resource or study"), ("prayer", "Petición de oración" if es else "Prayer request"),
@@ -731,4 +851,4 @@ for lang in ("es", "en"):
 <button class="btn btn-flame" type="submit">{"Enviar mensaje" if es else "Send message"}</button>
 <p class="note" role="status">{note}</p></form>
 </div></section>'''
-    write(lang, "contacto/", "en/contact/", 5, "Contacto – NewFire" if es else "Contact – NewFire", "Contáctanos." if es else "Contact us.", con)
+    write(lang, "contacto/", "en/contact/", 6, "Contacto – NewFire" if es else "Contact – NewFire", "Contáctanos." if es else "Contact us.", con)
