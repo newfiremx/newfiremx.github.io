@@ -388,3 +388,17 @@ section{padding-block:80px}
 .site-footer .copy a{color:inherit}
 .chapter .lead{color:var(--text);margin:0;max-width:none}
 .chapter h1,.chapter h2{color:var(--ink)}
+
+/* Capítulo para leer en línea */
+.reader{padding:56px 0 64px;background:var(--white)}
+.reader h1{margin:.2em 0 .15em}
+.reader h2{margin:.2em 0 .1em}
+.reader hr{border:0;height:1px;background:#d9c7a6;margin:40px auto;max-width:160px}
+.reader-dl{margin:26px 0 0}
+.reader-body{margin-top:34px}
+.reader-body p,.reader-note p{font:400 21px/1.75 var(--body);color:var(--ink);margin:0 0 1em;max-width:none}
+.reader-body p.brk{text-align:center;letter-spacing:.4em;color:#8a5a2b;margin:1.6em 0}
+.reader-note-h{letter-spacing:.14em;text-transform:uppercase;font-size:16px;color:#8a5a2b}
+.reader-note p{font-size:18px;line-height:1.65}
+.reader-legal{font-size:14px;opacity:.75;margin-top:34px}
+@media(max-width:600px){.reader-body p{font-size:19px;line-height:1.7}}

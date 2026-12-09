@@ -576,7 +576,7 @@ def status(r, lang):
 def e(s): return html.escape(s, quote=True)
 
 # ---------------- Plantilla ----------------
-def write(lang, path_es, path_en, nav_idx, title, desc, body):
+def write(lang, path_es, path_en, nav_idx, title, desc, body, noindex=False):
     """path_es / path_en: ruta de la página en cada idioma, p. ej. 'recursos/miqueas/' y 'en/resources/micah/'."""
     L = T[lang]
     path = path_es if lang == "es" else path_en
@@ -594,7 +594,7 @@ def write(lang, path_es, path_en, nav_idx, title, desc, body):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="icon" href="{up}assets/img/favicon.png">
+<link rel="icon" href="{up}assets/img/favicon.png">{chr(10)+'<meta name="robots" content="noindex">' if noindex else ""}
 <link rel="canonical" href="https://newfire.mx/{path}">
 <link rel="alternate" hreflang="es" href="https://newfire.mx/{path_es}">
 <link rel="alternate" hreflang="en" href="https://newfire.mx/{path_en}">
@@ -810,6 +810,26 @@ for lang in ("es", "en"):
           + f'''<section class="about-book"><div class="wrap narrow center"><p class="lead">{BOOK[lang]["desc"][1]}</p>
 <div class="actions" style="justify-content:center"><a class="btn btn-outline" href="{book_url}">{"Conocer la novela →" if es else "About the novel →"}</a></div></div></section>'''
           + verse("«Peregrino soy en tierra ajena.»" if es else "“I have been a stranger in a strange land.”", "Éxodo 2:22" if es else "Exodus 2:22"))
+
+    # ---------- Capítulo 1 para leer en línea (lo abre el correo de bienvenida) ----------
+    C1 = json.load(open(f"content/forastero-cap1-{lang}.json", encoding="utf-8"))
+    pdf = "el-forastero-capitulo-1.pdf" if es else "the-stranger-chapter-1.pdf"
+    write(lang, "capitulo-1/", "en/chapter-1/", 2,
+          ("Capítulo 1 – El Forastero en Casa de Zacarías" if es else "Chapter 1 – The Stranger in Zechariah’s House"),
+          ("Primer capítulo de la novela «El Forastero en Casa de Zacarías», de Carlos Rulo." if es else "First chapter of the novel “The Stranger in Zechariah’s House”, by Carlos Rulo."),
+          f'''<article class="reader"><div class="wrap narrow">
+<p class="eyebrow center">{"Primer capítulo · Muestra gratuita" if es else "First chapter · Free sample"}</p>
+<h1 class="center">{BOOK[lang]["title"]}</h1><p class="card-sub center">{BOOK[lang]["sub"]} · Carlos Rulo</p>
+<p class="center reader-dl"><a class="btn btn-outline" href="{{up}}assets/forastero/{pdf}" download>⬇ {"Descargar en PDF" if es else "Download as PDF"}</a></p>
+<hr><p class="eyebrow center">{"Primera parte · El extranjero" if es else "Part One · The Stranger"}<br>{"Capítulo 1" if es else "Chapter 1"}</p>
+<h2 class="center">{C1["title"]}</h2><p class="card-sub center">{C1["sub"]}</p>
+<div class="reader-body">{C1["body"]}</div>
+<hr><h3 class="center reader-note-h">{"Nota del autor" if es else "Author’s note"}</h3><div class="reader-note">{C1["note"]}</div>
+</div></article>
+<section class="band on-dark"><div class="wrap narrow center"><h2>{"La historia continúa" if es else "The story continues"}</h2>
+<p class="lead">{"Franco está por abrir los ojos muy lejos de su cuarto. Sigue leyendo en el libro completo, disponible en Amazon en tapa blanda, tapa dura y Kindle." if es else "Frank is about to open his eyes very far from his room. Keep reading in the full book, available on Amazon in paperback, hardcover and Kindle."}</p>
+<div class="actions" style="justify-content:center"><a class="btn btn-gold" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Consíguelo en Amazon" if es else "Get it on Amazon"}</a><a class="btn btn-light" href="{book_url}">{"Más sobre la novela" if es else "More about the novel"}</a></div>
+<p class="reader-legal">{"© 2026 Carlos Rulo. Todos los derechos reservados. Esta muestra puede compartirse libremente, completa y sin cambios. Las citas bíblicas siguen la Reina-Valera 1909." if es else "© 2026 Carlos Rulo. All rights reserved. This sample may be shared freely, complete and unchanged. Scripture quotations follow the King James Version."}</p></div></section>''', noindex=True)
 
     # ---------- Aviso de privacidad ----------
     pt, pd, psec = PRIVACY[lang]
