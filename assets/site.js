@@ -69,3 +69,30 @@
     }).then(function () { btn.disabled = false; });
   });
 })();
+
+// Capítulo gratis: envía el correo al formulario de Brevo sin salir de la página.
+(function () {
+  var forms = document.querySelectorAll("form.chform");
+  Array.prototype.forEach.call(forms, function (form) {
+    var note = form.querySelector(".note");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (form.email_address_check.value) return;
+      var mail = form.EMAIL.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+        note.textContent = form.getAttribute("data-err"); note.className = "note err"; return;
+      }
+      var btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      var data = new URLSearchParams();
+      data.append("EMAIL", mail); data.append("email_address_check", "");
+      data.append("locale", form.locale.value); data.append("html_type", "simple");
+      fetch(form.action, { method: "POST", mode: "no-cors", body: data }).then(function () {
+        form.reset();
+        note.textContent = form.getAttribute("data-ok"); note.className = "note ok";
+      }).catch(function () {
+        note.textContent = form.getAttribute("data-err"); note.className = "note err";
+      }).then(function () { btn.disabled = false; });
+    });
+  });
+})();

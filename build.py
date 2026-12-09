@@ -11,6 +11,13 @@ import hashlib
 CSS_V = hashlib.md5(open("assets/style.css", "rb").read()).hexdigest()[:8]
 JS_V = hashlib.md5(open("assets/site.js", "rb").read()).hexdigest()[:8]
 
+METRICOOL_HASH = "5c734eda42f7648c225735ff21d05cae"  # contador de visitas de Metricool (marca Newfire)
+# Formularios de Brevo que entregan el capítulo 1 por correo (uno por idioma, cada uno con su lista y su correo de bienvenida).
+BREVO_FORM = dict(
+    es="https://878a042f.sibforms.com/serve/MUIFAJk5Wk-B6qu55RMb0Qabm6mM6QsrKF3jU_bpNk6eZws20RElXKdEWz71EnTRNUEn9S3hBTjfRw9kDiiTbdR9Tt1fXekXLH5OMJyFnT4evdGm7_bZOyUhxVvSsxgLbHbP_4Rh5YnAiNFZJ4YTbE05eIQWRFk2isdcUzihfXwNaGBAqijmz1okmqBp30CigtaYOOTGurqvpK1Hqw==",
+    en="https://878a042f.sibforms.com/serve/MUIFABfAtqJRgBnwUgB-8M8O364Nrr3seS_aicFzE06IR-wChavAihwImmGZ_evOTPFvN8z06n3x2Oa0LCzkveJnxwfHb8N412p8ZHNnvX9sevhyFo_VMDwTKk6os2ltm2PGbZQs2z_QgCgeZsOJGMK-ldvq6KRkTus06fl_0FkBIw6R7qk7POK4oSbRvXfSDMiy3f2a6fYnKwE8ag==",
+)
+
 WEB3FORMS_KEY = ""  # clave de Web3Forms; vacía = el formulario abre la app de correo
 
 T = {
@@ -357,6 +364,49 @@ def book_about(lang):
 <div class="actions"><a class="btn btn-gold" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a></div>
 <div class="eds">{eds}</div></div></section>"""
 
+def chapter_form(lang, big=False):
+    """Casilla para recibir gratis el capítulo 1 por correo (Brevo)."""
+    es = lang == "es"; B = BOOK[lang]
+    priv = "{root}" + ("privacidad/" if es else "privacy/")
+    h = "h1" if big else "h2"
+    return f"""<section class="chapter band" id="{"capitulo-gratis" if es else "free-chapter"}"><div class="wrap chapter-grid">
+<div class="chapter-cover"><img src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900" loading="lazy"></div>
+<div><p class="eyebrow">{"Gratis" if es else "Free"}</p><{h}>{"Lee gratis el primer capítulo" if es else "Read the first chapter free"}</{h}>
+<p class="lead">{"Escribe tu correo y te lo enviamos en un momento. Es el capítulo 1 completo de" if es else "Enter your email and we will send it right away. It is the complete chapter 1 of"} «{B["title"]}»{"." if es else "."}</p>
+<form class="chform" action="{BREVO_FORM[lang]}" method="POST" data-ok="{"¡Listo! Revisa tu correo: en unos minutos te llega el capítulo. Si no lo ves, busca en la carpeta de correo no deseado." if es else "Done! Check your email: the chapter will arrive in a few minutes. If you do not see it, look in your spam folder."}" data-err="{"No se pudo enviar. Revisa tu correo e inténtalo de nuevo, o escríbenos a info@newfire.mx." if es else "It could not be sent. Check your email and try again, or write to info@newfire.mx."}">
+<label for="chmail-{lang}{"-b" if big else ""}">{"Tu correo electrónico" if es else "Your email address"}</label>
+<div class="chrow"><input id="chmail-{lang}{"-b" if big else ""}" type="email" name="EMAIL" autocomplete="email" required placeholder="{"nombre@correo.com" if es else "name@email.com"}">
+<button class="btn btn-flame" type="submit">{"Enviarme el capítulo" if es else "Send me the chapter"}</button></div>
+<input type="text" name="email_address_check" value="" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="hidden" name="locale" value="{lang}"><input type="hidden" name="html_type" value="simple">
+<p class="note" role="status"></p>
+<p class="fine">{"Al enviar aceptas recibir el capítulo y, de vez en cuando, noticias de nuestros libros. Puedes darte de baja cuando quieras." if es else "By sending you agree to receive the chapter and, from time to time, news about our books. You can unsubscribe at any time."} <a href="{priv}">{"Aviso de privacidad" if es else "Privacy notice"}</a>.</p>
+</form></div>
+</div></section>"""
+
+PRIVACY = dict(
+ es=("Aviso de privacidad", "Cómo cuidamos tus datos en newfire.mx.", [
+  ("Quién es responsable", ["NEWFIRE es un proyecto de Carlos Rulo, con sede en Tijuana, Baja California, México. Para cualquier asunto sobre tus datos escríbenos a <a href=\"mailto:info@newfire.mx\">info@newfire.mx</a>."]),
+  ("Qué datos recibimos", ["<strong>Tu correo electrónico</strong>, solo si tú lo escribes en el formulario para recibir el primer capítulo de una novela.",
+                           "<strong>Lo que nos escribas</strong> (nombre, correo, teléfono y mensaje), solo si usas el formulario de contacto o nos mandas un correo.",
+                           "<strong>Datos de visita</strong>: qué páginas se abren, desde qué sitio llega la visita, el país y el tipo de dispositivo. Nos sirven para saber cuánta gente nos visita; no usamos esos datos para identificarte por tu nombre."]),
+  ("Para qué los usamos", ["Para enviarte el capítulo que pediste.", "Para escribirte, de vez en cuando, con noticias de nuestros libros y contenidos.", "Para responder tus mensajes.", "Para saber qué páginas son útiles y mejorar el sitio."]),
+  ("Con quién los compartimos", ["No vendemos ni rentamos tus datos. Solo los manejan los servicios que usamos para trabajar: <strong>Brevo</strong> (envío de correos), <strong>Metricool</strong> (medición de visitas), <strong>GitHub Pages</strong> (donde está alojado el sitio) y <strong>YouTube</strong> (cuando reproduces un video). Cada uno trata los datos según sus propias políticas de privacidad."]),
+  ("Cómo darte de baja", ["Cada correo que enviamos trae al final un enlace para darte de baja con un clic. También puedes pedirlo en cualquier momento a <a href=\"mailto:info@newfire.mx\">info@newfire.mx</a>."]),
+  ("Tus derechos", ["Puedes pedirnos ver, corregir o borrar tus datos, u oponerte a que los usemos (derechos de acceso, rectificación, cancelación y oposición). Escríbenos a <a href=\"mailto:info@newfire.mx\">info@newfire.mx</a> y te responderemos."]),
+  ("Cambios a este aviso", ["Si cambiamos este aviso, publicaremos aquí la versión nueva. Última actualización: diciembre de 2026."])]),
+ en=("Privacy notice", "How we care for your data at newfire.mx.", [
+  ("Who is responsible", ["NEWFIRE is a project of Carlos Rulo, based in Tijuana, Baja California, Mexico. For any matter about your data, write to us at <a href=\"mailto:info@newfire.mx\">info@newfire.mx</a>."]),
+  ("What data we receive", ["<strong>Your email address</strong>, only if you type it in the form to receive the first chapter of a novel.",
+                            "<strong>What you write to us</strong> (name, email, phone and message), only if you use the contact form or send us an email.",
+                            "<strong>Visit data</strong>: which pages are opened, which site the visit comes from, the country and the type of device. It helps us know how many people visit us; we do not use that data to identify you by name."]),
+  ("What we use it for", ["To send you the chapter you asked for.", "To write to you, from time to time, with news about our books and content.", "To answer your messages.", "To know which pages are useful and improve the site."]),
+  ("Who we share it with", ["We do not sell or rent your data. It is handled only by the services we use to work: <strong>Brevo</strong> (sending emails), <strong>Metricool</strong> (measuring visits), <strong>GitHub Pages</strong> (where the site is hosted) and <strong>YouTube</strong> (when you play a video). Each one handles data under its own privacy policy."]),
+  ("How to unsubscribe", ["Every email we send has a link at the bottom to unsubscribe with one click. You can also ask at any time at <a href=\"mailto:info@newfire.mx\">info@newfire.mx</a>."]),
+  ("Your rights", ["You can ask us to see, correct or delete your data, or object to our using it. Write to us at <a href=\"mailto:info@newfire.mx\">info@newfire.mx</a> and we will reply."]),
+  ("Changes to this notice", ["If we change this notice, we will publish the new version here. Last updated: December 2026."])]),
+)
+
 # ---------------- Podcast ----------------
 # Ícono genérico de ondas de sonido (no es el logo oficial de Spotify).
 WAVES = '<svg class="waves" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5c5.5-2 11-1.5 16 1.2" /><path d="M5 12.3c4.6-1.5 9.2-1.1 13.2 1" /><path d="M6 16c3.7-1.1 7.3-.8 10.4.8" /></svg>'
@@ -566,8 +616,9 @@ def write(lang, path_es, path_en, nav_idx, title, desc, body):
 <div><div class="logo-box"><img src="{up}assets/img/logo-full.png" alt="NewFire"></div><p>{L['footer_tag']}</p></div>
 <div><h2 class="fh">{L['nav_h']}</h2><ul>{fnav}</ul></div>
 <div><h2 class="fh">{L['contact_h']}</h2><ul><li>{L['country']}</li><li><a href="mailto:info@newfire.mx">info@newfire.mx</a></li></ul></div>
-</div><div class="copy">{L['rights']}</div></footer>
+</div><div class="copy">{L['rights']} · <a href="{root}{'privacidad/' if lang == 'es' else 'privacy/'}">{'Aviso de privacidad' if lang == 'es' else 'Privacy notice'}</a></div></footer>
 <script src="{up}assets/site.js?v={JS_V}"></script>
+<script>function loadScript(a){{var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}}loadScript(function(){{beTracker.t({{hash:"{METRICOOL_HASH}"}})}});</script>
 </body>
 </html>
 """
@@ -742,7 +793,8 @@ for lang in ("es", "en"):
 <article class="novel"><a class="novel-cover" href="{book_url}"><img src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900"></a>
 <div><p class="eyebrow">★ {"Ya a la venta en Amazon" if es else "Now on Amazon"}</p><h2>{B["title"]}</h2><p class="card-sub">{B["sub"]}</p>
 <p>{B["desc"][1]}</p>
-<div class="actions"><a class="btn btn-flame" href="{book_url}">{"Conocer la novela →" if es else "About the novel →"}</a><a class="btn btn-outline" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a></div></div></article>
+<div class="actions"><a class="btn btn-flame" href="{book_url}">{"Conocer la novela →" if es else "About the novel →"}</a><a class="btn btn-outline" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a></div>
+<p class="free-link"><a href="{R}{"capitulo-gratis/" if es else "free-chapter/"}">📖 {"Lee gratis el primer capítulo" if es else "Read the first chapter free"} →</a></p></div></article>
 <h2 class="center soon-h">{"Próximamente" if es else "Coming soon"}</h2>
 <article class="novel soon-novel"><div><h3>{voz_r["t"][i(lang)]}</h3><p>{"Una trilogía que narra el recorrido de la Palabra de Dios a través de los siglos." if es else "A trilogy that tells the journey of the Word of God through the centuries."} {voz_r["d"][i(lang)].split(". ", 1)[1]}</p>
 <a class="btn btn-outline" href="{R}{res_path(voz_r, lang).split("/", 1)[1] if not es else res_path(voz_r, lang)}">{"Ver detalles" if es else "See details"}</a></div></article>
@@ -750,6 +802,21 @@ for lang in ("es", "en"):
     novp += verse("«Amaréis pues al extranjero: porque extranjeros fuisteis vosotros en tierra de Egipto.»" if es else "“Love ye therefore the stranger: for ye were strangers in the land of Egypt.”", "Deuteronomio 10:19" if es else "Deuteronomy 10:19")
     write(lang, "novelas/", "en/novels/", 2, "Novelas – NewFire" if es else "Novels – NewFire",
           "Novelas cristianas de NewFire, fieles a las Escrituras." if es else "Christian novels from NewFire, faithful to the Scriptures.", novp)
+
+    # ---------- Capítulo gratis ----------
+    write(lang, "capitulo-gratis/", "en/free-chapter/", 2,
+          ("Lee gratis el primer capítulo – El Forastero en Casa de Zacarías" if es else "Read the first chapter free – The Stranger in Zechariah’s House"),
+          ("Recibe gratis por correo el primer capítulo de la novela «El Forastero en Casa de Zacarías»." if es else "Get the first chapter of the novel “The Stranger in Zechariah’s House” free by email."),
+          chapter_form(lang, big=True)
+          + f'''<section class="about-book"><div class="wrap narrow center"><p class="lead">{BOOK[lang]["desc"][1]}</p>
+<div class="actions" style="justify-content:center"><a class="btn btn-outline" href="{book_url}">{"Conocer la novela →" if es else "About the novel →"}</a></div></div></section>'''
+          + verse("«Peregrino soy en tierra ajena.»" if es else "“I have been a stranger in a strange land.”", "Éxodo 2:22" if es else "Exodus 2:22"))
+
+    # ---------- Aviso de privacidad ----------
+    pt, pd, psec = PRIVACY[lang]
+    pbody = "".join(f"<h2>{h}</h2>" + ("".join(f"<p>{x}</p>" for x in xs) if len(xs) == 1 else "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>") for h, xs in psec)
+    write(lang, "privacidad/", "en/privacy/", -1, f"{pt} – NewFire", pd,
+          f'<section class="about-book legal"><div class="wrap narrow"><h1>{pt}</h1><p class="lead">{pd}</p>{pbody}</div></section>')
 
     # ---------- Página de cada recurso ----------
     back = f'<a class="back" href="{R}{res_s}">← {"Todos los recursos" if es else "All resources"}</a>'
@@ -766,7 +833,7 @@ for lang in ("es", "en"):
         if st == "book":
             nback = f'<a class="back" href="{R}{nov_s}">← {"Todas las novelas" if es else "All novels"}</a>'
             write(lang, res_path(r, "es"), res_path(r, "en"), 2, f'{r["t"][i(lang)]} – NewFire', r["d"][i(lang)],
-                  f'<div class="wrap" style="padding-top:28px">{nback}</div>' + book_block(lang, full=True) + book_about(lang))
+                  f'<div class="wrap" style="padding-top:28px">{nback}</div>' + book_block(lang, full=True) + chapter_form(lang) + book_about(lang))
             continue
         if st == "video":
             if len(vids) > 1:
