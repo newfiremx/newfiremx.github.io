@@ -793,8 +793,7 @@ for lang in ("es", "en"):
 <article class="novel"><a class="novel-cover" href="{book_url}"><img src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900"></a>
 <div><p class="eyebrow">★ {"Ya a la venta en Amazon" if es else "Now on Amazon"}</p><h2>{B["title"]}</h2><p class="card-sub">{B["sub"]}</p>
 <p>{B["desc"][1]}</p>
-<div class="actions"><a class="btn btn-flame" href="{book_url}">{"Conocer la novela →" if es else "About the novel →"}</a><a class="btn btn-outline" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a></div>
-<p class="free-link"><a href="{R}{"capitulo-gratis/" if es else "free-chapter/"}">📖 {"Lee gratis el primer capítulo" if es else "Read the first chapter free"} →</a></p></div></article>
+<div class="actions"><a class="btn btn-flame" href="{book_url}">{"Conocer la novela →" if es else "About the novel →"}</a><a class="btn btn-outline" href="{B["main"]}" target="_blank" rel="noopener">🛒 {"Comprar en Amazon" if es else "Buy on Amazon"}</a><a class="btn btn-gold" href="{R}{"capitulo-gratis/" if es else "free-chapter/"}">📖 {"Lee gratis el 1er capítulo" if es else "Read chapter 1 free"}</a></div></div></article>
 <h2 class="center soon-h">{"Próximamente" if es else "Coming soon"}</h2>
 <article class="novel soon-novel"><div><h3>{voz_r["t"][i(lang)]}</h3><p>{"Una trilogía que narra el recorrido de la Palabra de Dios a través de los siglos." if es else "A trilogy that tells the journey of the Word of God through the centuries."} {voz_r["d"][i(lang)].split(". ", 1)[1]}</p>
 <a class="btn btn-outline" href="{R}{res_path(voz_r, lang).split("/", 1)[1] if not es else res_path(voz_r, lang)}">{"Ver detalles" if es else "See details"}</a></div></article>
