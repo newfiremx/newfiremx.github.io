@@ -269,6 +269,17 @@ BOOK = dict(
          "A novel faithful to the Scriptures: it imagines in the silences of the Bible, never against what the Bible says. Each chapter ends with an Author's Note that separates what happened, what is likely, and what was imagined. Scripture quotations are from the King James Version."]),
 )
 
+def study_promo(lang):
+    """Promo de El Forastero al inicio de cada estudio: capítulo 1 gratis a cambio del correo."""
+    es = lang == "es"; B = BOOK[lang]
+    R = "{up}" if es else "{up}en/"
+    href = R + ("capitulo-gratis/" if es else "free-chapter/")
+    return (f'<aside class="promo-book"><img src="{{up}}assets/forastero/{B["cover"]}" alt="{"Portada de" if es else "Cover of"} {e(B["title"])}" width="600" height="900" loading="lazy">'
+            f'<div><p class="promo-kicker">{"Novela de NEWFIRE" if es else "A NEWFIRE novel"}</p>'
+            f'<p class="promo-title">{e(B["title"])}</p>'
+            f'<p>{"¿Te gustaría vivir los días antes de Jesús, en la casa de Zacarías y Elisabet? Lee gratis el primer capítulo." if es else "Would you like to live the days before Jesus, in the house of Zechariah and Elisabeth? Read the first chapter free."}</p>'
+            f'<a class="btn btn-gold" href="{href}">📖 {"Leer el capítulo 1 gratis" if es else "Read chapter 1 free"}</a></div></aside>')
+
 def book_block(lang, full=False):
     es = lang == "es"
     B = BOOK[lang]
@@ -887,6 +898,7 @@ for lang in ("es", "en"):
             dl = (f'<div class="dl-row">{big_btn(f + ".pdf", ("📄 Abrir en PDF" if es else "📄 Open as PDF"))}'
                   f'{big_btn(f + ".docx", ("📝 Descargar en Word" if es else "📝 Download in Word"), "outline")}</div>')
             body += (f'<div class="notice small"><p>{"Puedes leer el estudio completo aquí abajo. Si prefieres imprimirlo o guardarlo, tócalo aquí:" if es else "You can read the whole study right here below. If you would rather print it or save it, tap here:"}</p>{dl}</div>')
+            body += study_promo(lang)
             body += study_html(r["files"][lang], lang)
             sv = r.get("study_video", {}).get(lang)
             if sv:

@@ -402,3 +402,10 @@ section{padding-block:80px}
 .reader-note p{font-size:18px;line-height:1.65}
 .reader-legal{font-size:14px;opacity:.75;margin-top:34px}
 @media(max-width:600px){.reader-body p{font-size:19px;line-height:1.7}}
+
+.promo-book{display:flex;gap:20px;align-items:center;background:var(--white);border:3px solid var(--line);border-left:8px solid #c9a227;border-radius:20px;padding:22px;margin-top:20px}
+.promo-book img{width:96px;height:auto;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.18);flex:none}
+.promo-book p{font-size:19px;margin:0 0 10px}
+.promo-book .promo-kicker{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.promo-book .promo-title{font-size:22px;font-weight:700;color:var(--ink);margin:0 0 8px}
+@media(max-width:560px){.promo-book{flex-direction:column;text-align:center}.promo-book img{width:120px}}
