@@ -420,3 +420,7 @@ section{padding-block:80px}
 .nav .dd-menu a{display:flex;min-height:46px;padding:10px 14px;font-size:18px;border:0;background:none;justify-content:flex-start}
 .nav .dd-menu a:hover{background:var(--paper-2)}
 @media(max-width:900px){.navdd{border:2px solid var(--line);border-radius:12px;background:var(--white)}.navdd>a{border:0!important;flex:1}.dd-menu{left:auto;right:0}}
+.sh-card figcaption{font-size:18px;margin-bottom:8px}
+.sh-card .yt{font-size:16px;margin-top:8px}
+.story-videos{margin:36px 0;padding:24px;background:#fff;border:2px solid var(--flame);border-radius:16px;scroll-margin-top:20px}
+.story-videos h2{margin-top:0}

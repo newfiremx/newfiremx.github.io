@@ -230,13 +230,17 @@ RES = [
            ("Z8reQHE-NhM", "Episode 2: The Kidnapped Girl at the Bayonne Factory"),
            ("EGjUzyNCmps", "Episode 3: “Why Me, Lord?” A Boy Called Like Samuel"),
            ("USyIMdNjq-Y", "Episode 4: The Son He Threw Out… and the 19 Letters He Never Sent")])),
- dict(slug=("dios-te-ha-visto", "god-has-seen-you"), cat="stories", only="es",
+ dict(slug=("dios-te-ha-visto", "god-has-seen-you"), cat="stories", also=("series",), only="es",
       t=("Dios te ha visto", "God Has Seen You"),
       d=("Historias para leer: un mensajero de Dios visita a una persona que cree que nadie la ve. Episodio 1: La mujer del tianguis.",
          ""),
       story=dict(sub="Historias del Mensajero Daniel",
         eps=[dict(n=1, t="La mujer del tianguis", data="dios-te-ha-visto-ep01", file="dios-te-ha-visto-ep01-la-mujer-del-tianguis",
-                  cover="dios-te-ha-visto-ep01-portada.jpg", verse=("Tú eres el Dios de la vista.", "Génesis 16:13"))]),
+                  cover="dios-te-ha-visto-ep01-portada.jpg", verse=("Tú eres el Dios de la vista.", "Génesis 16:13"),
+                  # Videos cortos (9:16) en YouTube, públicos. La serie tiene 9 partes; agregar aquí las que se vayan publicando.
+                  parts=9, shorts=[("aILwRrfWbBw", "Parte 1"), ("p8EgdgxvEkM", "Parte 2"), ("GuBAizXlqPw", "Parte 3"),
+                                   ("yDhGEG0A8VI", "Parte 4"), ("OVdfkryIq38", "Parte 5"), ("DO-Tx62xl4Q", "Parte 6"),
+                                   ("VNiJdDLKO2M", "Parte 7")])]),
       videos=dict(es=[], en=[])),
  dict(slug=("el-forastero-en-casa-de-zacarias", "the-stranger-in-zechariahs-house"), cat="books", book=True,
       t=("El Forastero en Casa de Zacarías", "The Stranger in Zechariah's House"),
@@ -695,12 +699,33 @@ def player(vid, title, lang, big=False):
             f'<span class="play"><span aria-hidden="true">▶</span> {play}</span></button></div>'
             f'<a class="yt" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">{yt} ↗</a></figure>')
 
+def short_player(vid, title, lang):
+    es = lang == "es"
+    yt = "Ver en YouTube" if es else "Watch on YouTube"
+    return (f'<figure class="vcard sh-card"><figcaption>{e(title)}</figcaption>'
+            f'<div class="video short" data-id="{vid}" data-title="{e(title)}">'
+            f'<button type="button" style="background-image:url(https://i.ytimg.com/vi/{vid}/hqdefault.jpg)">'
+            f'<span class="play"><span aria-hidden="true">▶</span></span></button></div>'
+            f'<a class="yt" href="https://www.youtube.com/shorts/{vid}" target="_blank" rel="noopener">{yt} ↗</a></figure>')
+
+def story_shorts(r):
+    return [(v, f'{ep["t"]} · {t}') for ep in r.get("story", {}).get("eps", []) for v, t in ep.get("shorts", [])]
+
+def in_cat(r, k): return r["cat"] == k or k in r.get("also", ())
+
 def res_path(r, lang):
     return ("recursos/" + r["slug"][0] + "/") if lang == "es" else ("en/resources/" + r["slug"][1] + "/")
 
-def res_card(r, lang):
+def res_card(r, lang, k=None):
     es = lang == "es"
     st = status(r, lang)
+    if st == "story" and k == "series" and story_shorts(r):
+        n = len(story_shorts(r))
+        href = "{root}" + ("recursos/" if es else "resources/") + r["slug"][i(lang)] + "/#videos"
+        return (f'<a class="card res" href="{href}"><span class="badge-s st-video">▶ {n} videos</span>'
+                f'<h3>{r["t"][i(lang)]}</h3><p class="card-sub">{e(r["story"]["sub"])}</p>'
+                f'<p>Serie en video: un mensajero de Dios visita a una persona que cree que nadie la ve. Episodio 1: La mujer del tianguis, en partes cortas.</p>'
+                f'<span class="btn btn-flame">Ver los {n} videos →</span></a>')
     n = len(r["videos"][lang])
     label = {"video": (f"Ver {'el video' if n == 1 else f'los {n} videos'}" if es else f"Watch {'the video' if n == 1 else f'the {n} videos'}"),
              "ask": "Pedir este estudio" if es else "Request this study",
@@ -756,6 +781,12 @@ def story_page(r, lang, back):
         out += (f'<div class="ep-card"><img class="ep-cover" src="{{up}}assets/historias/{ep["cover"]}" alt="Portada del episodio {ep["n"]}: {e(ep["t"])}" loading="lazy">'
                 f'<div class="ep-info"><p class="ep-n">Episodio {ep["n"]}</p><h2 class="ep-t">{e(ep["t"])}</h2>'
                 f'<p>Puedes leer la historia completa aquí abajo. Si prefieres imprimirla o guardarla, tócala aquí:</p>{dl}</div></div>')
+        if ep.get("shorts"):
+            sh = ep["shorts"]; falta = ep.get("parts", len(sh)) - len(sh)
+            out += (f'<section class="story-videos" id="videos"><h2>📱 Mírala en video</h2>'
+                    f'<p>Esta historia también está en video, en {ep.get("parts", len(sh))} partes cortas. Toca una parte para verla aquí mismo. Empieza por la Parte 1.</p>'
+                    + (f'<p class="hint">Ya están las partes 1 a {len(sh)}. Pronto subiremos las demás.</p>' if falta > 0 else "")
+                    + f'<div class="shorts">{"".join(short_player(v, t, lang) for v, t in sh)}</div></section>')
         toc = "".join(f'<li><a href="#ep{ep["n"]}-{c["n"].lower()}">{c["n"]}. {e(c["t"])}</a></li>' for c in ch)
         out += f'<nav class="story-toc" aria-label="Capítulos"><h2>Capítulos</h2><ol>{toc}</ol></nav>'
         body = f'<blockquote class="st-verse story-epi">“{e(ep["verse"][0])}”<cite>{e(ep["verse"][1])}</cite></blockquote>'
@@ -818,12 +849,12 @@ for lang in ("es", "en"):
 
     # ---------- Recursos / Resources ----------
     jump = "".join(f'<a class="jump" href="#{a[i(lang)]}"><span aria-hidden="true">{ic}</span> {n[i(lang)]}</a>'
-                   for k, n, a, ic in CATS if any(r["cat"] == k for r in ready))
+                   for k, n, a, ic in CATS if any(in_cat(r, k) for r in ready))
     secs = ""
     for k, n, a, ic in CATS:
-        items = [r for r in ready if r["cat"] == k]
+        items = [r for r in ready if in_cat(r, k)]
         if not items: continue
-        secs += f'<section class="res-sec" id="{a[i(lang)]}"><div class="wrap"><h2><span aria-hidden="true">{ic}</span> {n[i(lang)]}</h2><div class="grid-3">{"".join(res_card(r, lang) for r in items)}</div></div></section>'
+        secs += f'<section class="res-sec" id="{a[i(lang)]}"><div class="wrap"><h2><span aria-hidden="true">{ic}</span> {n[i(lang)]}</h2><div class="grid-3">{"".join(res_card(r, lang, k) for r in items)}</div></div></section>'
     if soon:
         secs += f'''<section class="res-sec alt" id="{"proximamente" if es else "coming-soon"}"><div class="wrap"><h2>{"Próximamente" if es else "Coming soon"}</h2>
 <p class="lead">{"Estamos preparando estos recursos para la página." if es else "We are getting these resources ready for the site."}</p>
@@ -937,6 +968,10 @@ for lang in ("es", "en"):
     groups = ""
     for r in RES:
         vs = r["videos"][lang]
+        if r.get("story") and status(r, lang) == "story" and story_shorts(r):
+            groups += (f'<section class="vgroup"><div class="wrap"><div class="vhead"><h2>{r["t"][i(lang)]} · {e(r["story"]["sub"])}</h2>'
+                       f'<a class="more" href="{R}{res_s}{r["slug"][i(lang)]}/">Leer la historia →</a></div>'
+                       f'<div class="shorts">{"".join(short_player(v, t, lang) for v, t in story_shorts(r))}</div></div></section>')
         if not vs: continue
         groups += (f'<section class="vgroup"><div class="wrap"><div class="vhead"><h2>{r["t"][i(lang)]}</h2>'
                    f'<a class="more" href="{R}{res_s}{r["slug"][i(lang)]}/">{"Ver este recurso" if es else "Open this resource"} →</a></div>'
