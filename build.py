@@ -18,7 +18,10 @@ BREVO_FORM = dict(
     en="https://878a042f.sibforms.com/serve/MUIFABfAtqJRgBnwUgB-8M8O364Nrr3seS_aicFzE06IR-wChavAihwImmGZ_evOTPFvN8z06n3x2Oa0LCzkveJnxwfHb8N412p8ZHNnvX9sevhyFo_VMDwTKk6os2ltm2PGbZQs2z_QgCgeZsOJGMK-ldvq6KRkTus06fl_0FkBIw6R7qk7POK4oSbRvXfSDMiy3f2a6fYnKwE8ag==",
 )
 
-WEB3FORMS_KEY = ""  # clave de Web3Forms; vacía = el formulario abre la app de correo
+# Formulario de Brevo para los mensajes de Contacto (uno por idioma). Vacío = el botón abre la app de correo.
+# Cada mensaje llega a info@newfire.mx por una automatización de Brevo que avisa al enviarse el formulario.
+_BC = "https://878a042f.sibforms.com/serve/MUIFAKRwMIt9W56hGVWPHgE6vlUjvSccqDON_dssfWsJx0PQTPgIy9IPFoquPpUr1SSVi-JKm1PHVqPDgKSULj3lU5qHY5c5fE78v98mylwkObsyggQteEG4Ndtfkio0kmtWOQZ6Bl1JRZjn5FgKGrnEkoFWEsSQL81mPBvXmRblC6y5sMuj_nhU6YW_fDaDLw8XcDpjWoSzn3-0ng=="  # formulario «Contacto - pagina newfire.mx», lista #5
+BREVO_CONTACT = dict(es=_BC, en=_BC)
 
 T = {
  "es": dict(
@@ -977,21 +980,21 @@ for lang in ("es", "en"):
     con = hero("hero-contact.jpg", "Escríbenos" if es else "Write to us", "Contáctanos" if es else "Contact Us",
                "¿Tienes una pregunta, necesitas oración o quieres un estudio? Aquí estamos." if es else "Have a question, need prayer, or want a study? We are here.")
     note = (("Al tocar «Enviar mensaje», tu mensaje nos llega directo. No se abre ninguna otra aplicación." if es else "When you tap “Send message”, your message comes straight to us. No other app opens.")
-            if WEB3FORMS_KEY else
+            if BREVO_CONTACT[lang] else
             ("Al tocar «Enviar mensaje» se abrirá tu correo con el mensaje listo. También puedes escribirnos directo a info@newfire.mx." if es else "When you tap “Send message” your email app will open with the message ready. You can also write to info@newfire.mx."))
     con += f'''<section><div class="wrap contact-grid">
 <div><h2>{"Estamos aquí para ti" if es else "We are here for you"}</h2>
 <p>{"Puedes escribirnos con el formulario o directo a nuestro correo." if es else "You can write to us with the form or directly to our email."}</p>
 <p class="mail-big"><span aria-hidden="true">✉</span> <a href="mailto:info@newfire.mx">info@newfire.mx</a></p>
 <div class="side-quote">{"“Clama a mí, y yo te responderé, y te enseñaré cosas grandes y ocultas que tú no conoces.”" if es else "“Call to me and I will answer you and tell you great and unsearchable things you do not know.”"}<cite>{"Jeremías 33:3" if es else "Jeremiah 33:3"}</cite></div></div>
-<form class="form" data-key="{WEB3FORMS_KEY}" data-ok="{"¡Gracias! Recibimos tu mensaje y te responderemos pronto." if es else "Thank you! We received your message and will reply soon."}" data-err="{"No se pudo enviar. Por favor escríbenos a info@newfire.mx." if es else "It could not be sent. Please write to info@newfire.mx."}">
+<form class="form" data-brevo="{BREVO_CONTACT[lang]}" data-lang="{lang}" data-wait="{"Enviando tu mensaje…" if es else "Sending your message…"}" data-ok="{"✅ ¡Gracias! Tu mensaje ya nos llegó. Te responderemos pronto a tu correo. Dios te bendiga." if es else "✅ Thank you! Your message has reached us. We will reply to your email soon. God bless you."}" data-bad="{"Revisa tu correo electrónico: parece que le falta algo (por ejemplo, la @)." if es else "Please check your email address: something seems to be missing (for example, the @)."}" data-err="{"No se pudo enviar. Por favor escríbenos a info@newfire.mx." if es else "It could not be sent. Please write to info@newfire.mx."}">
 <h2 class="form-h">{"Envíanos un mensaje" if es else "Send us a message"}</h2>
 <div class="f"><label for="fullname">{"Tu nombre" if es else "Your name"}</label><input id="fullname" name="fullname" required autocomplete="name"></div>
 <div class="f"><label for="email">{"Tu correo electrónico" if es else "Your email"}</label><input id="email" name="email" type="email" required autocomplete="email"></div>
 <div class="f"><label for="phone">{"Tu teléfono" if es else "Your phone"} <small>({"si quieres" if es else "optional"})</small></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
 <div class="f"><label for="subject">{"¿Sobre qué nos escribes?" if es else "What is it about?"}</label><select id="subject" name="subject" required>{"".join(f'<option value="{v}">{t}</option>' for v,t in opts)}</select></div>
 <div class="f"><label for="message">{"Tu mensaje" if es else "Your message"}</label><textarea id="message" name="message" required></textarea></div>
-<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input type="text" name="email_address_check" value="" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button class="btn btn-flame" type="submit">{"Enviar mensaje" if es else "Send message"}</button>
 <p class="note" role="status">{note}</p></form>
 </div></section>'''

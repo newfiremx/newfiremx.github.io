@@ -51,34 +51,38 @@
   if (!form) return;
   var params = new URLSearchParams(location.search);
   if (params.get("asunto")) form.subject.value = params.get("asunto");
-  var key = form.getAttribute("data-key");
+  var url = form.getAttribute("data-brevo");
   var note = form.querySelector(".note");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var subject = "[newfire.mx] " + form.subject.selectedOptions[0].text;
-    if (!key) {
+    var topic = form.subject.selectedOptions[0].text;
+    if (!url) {
       var body = form.message.value + "\n\n" + form.fullname.value + "\n" + form.email.value + (form.phone.value ? "\n" + form.phone.value : "");
-      location.href = "mailto:info@newfire.mx?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      location.href = "mailto:info@newfire.mx?subject=" + encodeURIComponent("[newfire.mx] " + topic) + "&body=" + encodeURIComponent(body);
       return;
     }
-    if (form.botcheck.checked) return;
+    if (form.email_address_check.value) return;
+    var mail = form.email.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+      note.textContent = form.getAttribute("data-bad"); note.className = "note err"; form.email.focus(); return;
+    }
     var btn = form.querySelector("button[type=submit]");
     btn.disabled = true;
-    fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        access_key: key, subject: subject, from_name: "newfire.mx",
-        name: form.fullname.value, email: form.email.value, phone: form.phone.value, message: form.message.value
-      })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.success) throw new Error();
+    note.textContent = form.getAttribute("data-wait"); note.className = "note";
+    var data = new URLSearchParams();
+    data.append("EMAIL", mail);
+    data.append("FIRSTNAME", form.fullname.value.trim());
+    data.append("TELEFONO", form.phone.value.trim() || "-");
+    data.append("ASUNTO", topic);
+    data.append("MENSAJE", form.message.value.trim());
+    data.append("email_address_check", "");
+    data.append("locale", form.getAttribute("data-lang")); data.append("html_type", "simple");
+    fetch(url, { method: "POST", mode: "no-cors", body: data }).then(function () {
       form.reset();
-      note.textContent = form.getAttribute("data-ok");
-      note.className = "note ok";
+      note.textContent = form.getAttribute("data-ok"); note.className = "note ok";
+      note.scrollIntoView({ behavior: "smooth", block: "center" });
     }).catch(function () {
-      note.textContent = form.getAttribute("data-err");
-      note.className = "note err";
+      note.textContent = form.getAttribute("data-err"); note.className = "note err";
     }).then(function () { btn.disabled = false; });
   });
 })();
