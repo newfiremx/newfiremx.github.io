@@ -540,6 +540,15 @@ def pod_page(lang):
     body += '</div></section>'
     return body
 
+# Plataformas de NEWFIRE (menú desplegable de Videos)
+PLATFORMS = [
+    ("▶ YouTube", "https://www.youtube.com/channel/UCeaWJb0HOuas8rr6fh6_PMw"),
+    ("♪ TikTok", "https://www.tiktok.com/@newfiremx"),
+    ("◎ Instagram", "https://www.instagram.com/newfire18/"),
+    ("f Facebook", "https://www.facebook.com/1369848839549562"),
+    ("P Pinterest", "https://www.pinterest.com/newfire0118/"),
+    ("🎧 Spotify (podcast)", "https://open.spotify.com/show/0bxcXFDBAaKkMfTqR5Rzr1"),
+]
 # ---------------- Pines de Pinterest ----------------
 PINTEREST_URL = "https://www.pinterest.com/newfire0118/"  # perfil de NEWFIRE en Pinterest; vacío = no se muestra el botón
 def pins(lang):
@@ -617,7 +626,15 @@ def write(lang, path_es, path_en, nav_idx, title, desc, body, noindex=False):
     path = path_es if lang == "es" else path_en
     up = "../" * path.count("/") or "./"
     root = up + L["base"]
-    nav = "".join(f'<a href="{root}{s}"{" aria-current=page" if k == nav_idx else ""}>{t}</a>' for k, (s, t) in enumerate(L["nav"]))
+    def nav_item(k, s, t):
+        a = f'<a href="{root}{s}"{" aria-current=page" if k == nav_idx else ""}>{t}</a>'
+        if s not in ("videos/",):
+            return a
+        lbl = "Nuestras plataformas" if lang == "es" else "Our platforms"
+        links = "".join(f'<a href="{u}" target="_blank" rel="noopener">{n}</a>' for n, u in PLATFORMS)
+        return (f'<div class="navdd">{a}<button type="button" class="dd-btn" aria-expanded="false" aria-label="{lbl}">▾</button>'
+                f'<div class="dd-menu" role="menu"><p class="dd-h">{lbl}</p>{links}</div></div>')
+    nav = "".join(nav_item(k, s, t) for k, (s, t) in enumerate(L["nav"]))
     other_href = up + (path_en if lang == "es" else path_es)
     other_lang = "en" if lang == "es" else "es"
     fnav = "".join(f'<li><a href="{root}{s}">{t}</a></li>' for s, t in L["nav"])

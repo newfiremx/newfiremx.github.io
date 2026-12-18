@@ -409,3 +409,14 @@ section{padding-block:80px}
 .promo-book .promo-kicker{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
 .promo-book .promo-title{font-size:22px;font-weight:700;color:var(--ink);margin:0 0 8px}
 @media(max-width:560px){.promo-book{flex-direction:column;text-align:center}.promo-book img{width:120px}}
+
+.navdd{position:relative;display:flex;align-items:stretch}
+.navdd>a{border-top-right-radius:0;border-bottom-right-radius:0}
+.navdd .dd-btn{border:0;background:transparent;font-size:18px;padding:0 10px;cursor:pointer;color:var(--ink);border-radius:0 12px 12px 0;font-family:var(--ui)}
+.navdd .dd-btn:hover{background:var(--paper-2);color:var(--flame)}
+.dd-menu{display:none;position:absolute;top:100%;left:0;z-index:50;min-width:240px;background:var(--white);border:2px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.14);padding:8px}
+.navdd:hover .dd-menu,.navdd:focus-within .dd-menu,.navdd.open .dd-menu{display:block}
+.dd-menu .dd-h{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:6px 10px 6px}
+.nav .dd-menu a{display:flex;min-height:46px;padding:10px 14px;font-size:18px;border:0;background:none;justify-content:flex-start}
+.nav .dd-menu a:hover{background:var(--paper-2)}
+@media(max-width:900px){.navdd{border:2px solid var(--line);border-radius:12px;background:var(--white)}.navdd>a{border:0!important;flex:1}.dd-menu{left:auto;right:0}}

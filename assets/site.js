@@ -1,4 +1,17 @@
 (function () {
+  // Videos menu: platforms dropdown (tap to open on phones).
+  document.querySelectorAll(".navdd .dd-btn").forEach(function (b) {
+    b.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var dd = b.parentNode, open = !dd.classList.contains("open");
+      document.querySelectorAll(".navdd.open").forEach(function (x) { x.classList.remove("open"); });
+      dd.classList.toggle("open", open); b.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+  document.addEventListener("click", function () {
+    document.querySelectorAll(".navdd.open").forEach(function (x) { x.classList.remove("open"); x.querySelector(".dd-btn").setAttribute("aria-expanded", "false"); });
+  });
+
   // Videos: the picture shows first; the YouTube player loads when the button is pressed.
   document.querySelectorAll(".video[data-id]").forEach(function (box) {
     var btn = box.querySelector("button");
