@@ -592,6 +592,34 @@ def pins_block(lang):
             f'<div class="actions"><a class="btn btn-flame pin-big" href="{{up}}pines/{x["f"]}" target="_blank" rel="noopener">🔍 {"Ver en grande" if es else "See full size"}</a>{btn}</div>'
             f'<p class="pin-note">{"Mañana habrá una imagen nueva." if es else "Tomorrow there will be a new image."}</p></div></div></section>')
 
+# NEXUS: serie que viene en 2027. Tráiler en YouTube: pon aquí el id del video PÚBLICO de cada idioma.
+# Mientras "yt" esté vacío se muestra la portada del tráiler con el aviso "muy pronto".
+NEXUS = dict(
+ es=dict(yt="", thumb="nexus-trailer-es.jpg", title="NEXUS · La serie", sub="Cristianismo en el siglo 28",
+         kicker="Nueva serie en video · Viene en 2027", vtitle="NEXUS: Se quitó la máscara · Tráiler",
+         desc=["Siglo 28. NEXUS lo vigila todo, y sin su marca no existes. Quien sigue a Cristo es perseguido, encarcelado, eliminado.",
+               "Pero la Palabra sigue viva, y una resistencia se reúne en secreto. ¿Triunfará la Palabra?"]),
+ en=dict(yt="", thumb="nexus-trailer-en.jpg", title="NEXUS · The Series", sub="Christianity in the 28th century",
+         kicker="New video series · Coming in 2027", vtitle="NEXUS: The Mask Is Off · Trailer",
+         desc=["The 28th century. NEXUS watches everything, and without its mark you do not exist. Whoever follows Christ is hunted, imprisoned, eliminated.",
+               "But the Word is still alive, and a resistance gathers in secret. Will the Word prevail?"]),
+)
+
+def nexus_block(lang):
+    """Anuncio de NEXUS (viene en 2027) con su tráiler. Va en el inicio y en Recursos > Series en video."""
+    es = lang == "es"; N = NEXUS[lang]
+    if N["yt"]:
+        vid = player(N["yt"], N["vtitle"], lang, big=True)
+    else:
+        vid = (f'<figure class="vcard big"><figcaption>{e(N["vtitle"])}</figcaption>'
+               f'<img class="nx-thumb" src="{{up}}assets/nexus/{N["thumb"]}" alt="{e(N["vtitle"])}" width="1280" height="720" loading="lazy">'
+               f'<p class="vnote">{"El tráiler llega muy pronto aquí." if es else "The trailer is coming here very soon."}</p></figure>')
+    return (f'<section class="nexus band on-dark" id="nexus"><div class="wrap split">'
+            f'<div><p class="eyebrow">🎬 {N["kicker"]}</p><h2>{N["title"]}</h2><p class="nx-sub">{N["sub"]}</p>'
+            f'{"".join(f"<p>{x}</p>" for x in N["desc"])}'
+            f'<p class="nx-date">{"Espérala en 2027" if es else "Coming in 2027"}</p></div>'
+            f'<div>{vid}</div></div></section>')
+
 # Videos que no pertenecen (todavía) a un recurso.
 EXTRA_VIDEOS = dict(
  es=[("4mE70HN7BLA", "Jesucristo: amor, gracia y restauración para empezar de nuevo"),
@@ -828,7 +856,7 @@ for lang in ("es", "en"):
         "Bienvenidos a NewFire México" if es else "Welcome to NewFire",
         ("Encendiendo Corazones <em>para Cristo</em>" if es else "Setting Hearts on Fire <em>for Christ</em>"),
         ("Estudios bíblicos, videos y oraciones gratis, en español e inglés." if es else "Free Bible studies, videos, and prayers in English and Spanish."),
-        f'<div class="actions">{big_btn(R + vid_s, ("▶ Ver los videos" if es else "▶ Watch the videos"))}{big_btn(R + res_s, ("Ver los recursos" if es else "See the resources"), "light")}</div>', page=False) + feature_strip(lang)
+        f'<div class="actions">{big_btn(R + vid_s, ("▶ Ver los videos" if es else "▶ Watch the videos"))}{big_btn(R + res_s, ("Ver los recursos" if es else "See the resources"), "light")}</div>', page=False) + feature_strip(lang) + nexus_block(lang)
     home += f'''<section class="tiles-sec"><div class="wrap"><h2 class="center">{"¿Qué quieres hacer hoy?" if es else "What would you like to do today?"}</h2>
 <div class="tiles">{tiles_html}</div></div></section>''' + pins_block(lang)
     home += verse("“Porque yo sé los pensamientos que tengo acerca de vosotros, dice Jehová, pensamientos de paz, y no de mal, para daros el fin que esperáis.”" if es else
@@ -864,7 +892,7 @@ for lang in ("es", "en"):
 <ul class="soon">{"".join(f'<li><a href="{R}{res_s}{r["slug"][i(lang)]}/">{r["t"][i(lang)]}</a></li>' for r in soon)}</ul></div></section>'''
     resp = hero("hero-resources.jpg", "Biblioteca" if es else "Library", "Recursos gratuitos" if es else "Free Resources",
                 "Toca un recurso para abrirlo. Cada uno tiene su propia página con sus videos." if es else "Tap a resource to open it. Each one has its own page with its videos.")
-    resp += f'<nav class="jumps wrap" aria-label="{"Secciones" if es else "Sections"}">{jump}</nav>' + secs
+    resp += f'<nav class="jumps wrap" aria-label="{"Secciones" if es else "Sections"}">{jump}</nav>' + secs.replace('<section class="res-sec" id="series">', nexus_block(lang) + '<section class="res-sec" id="series">', 1)  # NEXUS justo antes de Series en video
     write(lang, "recursos/", "en/resources/", 1, "Recursos – NewFire" if es else "Resources – NewFire",
           "Recursos cristianos gratuitos." if es else "Free Christian resources.", resp)
 
