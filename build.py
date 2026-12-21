@@ -170,6 +170,12 @@ RES = [
       study_video=dict(es=('wcdVyfue6Hc', 'El mundo espiritual conquistado por Jesucristo'),
                        en=('m3xC3UVgrbA', 'Spiritual World and God Conquering It All')),
       videos=dict(es=[], en=[])),
+ dict(slug=("costumbres-del-pueblo-de-dios", "customs-of-gods-people"), cat="study", only="es", costumbres=True,
+      t=("Las costumbres del pueblo de Dios", ""),
+      d=("Estudio de toda la Biblia: 180 costumbres buenas, malas y mixtas, de los patriarcas al Nuevo Testamento, y cómo pasaron de padres a hijos.", ""),
+      files=dict(es="costumbres-del-pueblo-de-dios"),
+      study_video=dict(es=("byiXvPs6u4w", "La Biblia a través del tiempo")),
+      videos=dict(es=[], en=[])),
  dict(slug=("miqueas", "micah"), cat="study",
       t=("El mensaje de Miqueas", "The Message of Micah"),
       d=("Un recorrido por el libro del profeta Miqueas: el mundo espiritual, la justicia, la misericordia y caminar humildemente con Dios.",
@@ -830,6 +836,84 @@ def story_page(r, lang, back):
                 f'<p class="dl-help">PDF se abre en casi cualquier teléfono o computadora. Word sirve si tienes Microsoft Word.</p></div>')
     return out + f'<p class="more-row">{back}</p></div></section>'
 
+# ---------------- Estudio largo por partes: Las costumbres del pueblo de Dios ----------------
+# El texto vive en datos/estudios/costumbres-del-pueblo-de-dios.json (el mismo que genera el Word y el PDF).
+# Página principal del estudio + una página por cada parte (parte-1/ ... parte-4/). Solo en español.
+TAG_TXT = {"BUENA": "✔ Buena", "MALA": "✖ Mala", "MIXTA": "● Mixta"}
+def cos_blocks(blocks, tables):
+    out = ""
+    for b in blocks:
+        k = b[0]
+        if k == "p": out += f'<p>{md(b[1])}</p>'
+        elif k == "li": out += f'<ul class="st-list"><li>{md(b[1])}</li></ul>'
+        elif k == "v": out += f'<blockquote class="st-verse">«{e(b[1])}»<cite>{e(b[2].replace(", RV1909", ""))}</cite></blockquote>'
+        elif k == "h": out += f'<h2 class="st-h">{e(b[1])}</h2>'
+        elif k == "h2": out += f'<h3 class="st-h2">{e(b[1])}</h3>'
+        elif k == "table":
+            rows = tables[b[1]]
+            out += ('<div class="st-table-wrap"><table class="st-table"><thead><tr>' + "".join(f'<th>{e(c)}</th>' for c in rows[0]) + '</tr></thead><tbody>'
+                    + "".join('<tr>' + "".join(f'<td>{e(c)}</td>' for c in row) + '</tr>' for row in rows[1:]) + '</tbody></table></div>')
+    return out.replace('</ul><ul class="st-list">', "")
+
+def cos_dl(f, what):
+    return (f'<div class="dl-row">{big_btn(f + ".pdf", "📄 Abrir en PDF")}{big_btn(f + ".docx", "📝 Descargar en Word", "outline")}</div>'
+            f'<p class="dl-help">{what} PDF se abre en casi cualquier teléfono o computadora. Word sirve si tienes Microsoft Word.</p>')
+
+def costumbres_pages(r, back):
+    D = json.load(open(os.path.join("datos", "estudios", r["files"]["es"] + ".json"), encoding="utf-8"))
+    base = res_path(r, "es"); f = "{up}assets/estudios/" + r["files"]["es"]
+    parts = D["parts"]
+    def legend():
+        return ('<div class="cos-legend">' + "".join(f'<span class="tag tag-{k.lower()}">{v}</span>' for k, v in TAG_TXT.items()) + '</div>')
+    def part_cards(cur=None):
+        out = '<div class="cos-parts">'
+        for k, pt in enumerate(parts, 1):
+            n = sum(len(s["items"]) for s in pt["sections"])
+            first = pt["sections"][0]["items"][0]["n"]; last = pt["sections"][-1]["items"][-1]["n"]
+            name = pt["title"].split(". ", 1)[1]
+            here = ' aria-current="page"' if k == cur else ""
+            out += (f'<a class="cos-part{" here" if k == cur else ""}" href="{{root}}{base}parte-{k}/"{here}><span class="cos-pn">Parte {k}</span>'
+                    f'<span class="cos-pt">{e(name)}</span><span class="cos-pc">Costumbres {first} a {last} ({n})</span>'
+                    f'<span class="btn btn-flame">{"Estás aquí" if k == cur else "Leer la parte " + str(k) + " →"}</span></a>')
+        return out + '</div>'
+    # ---- Página principal ----
+    body = f'<section class="detail"><div class="wrap narrow">{back}<p class="eyebrow">Estudios bíblicos</p><h1>{e(r["t"][0])}</h1><p class="intro">{e(r["d"][0])}</p>'
+    body += ('<div class="notice"><p>Es un estudio largo, por eso lo dividimos en <strong>4 partes</strong>. Toca la parte que quieras leer. Puedes empezar por la que más te interese.</p></div>')
+    body += part_cards()
+    body += f'<article class="study"><h2 class="st-h">Cómo leer este estudio</h2>{legend()}{cos_blocks(D["intro"], D["tables"])}</article>'
+    body += study_promo("es")
+    body += f'<article class="study">{cos_blocks(D["conclusion"], D["tables"])}</article>'
+    sv = r["study_video"]["es"]
+    body += '<h2 class="st-h">Sigue aprendiendo: mira nuestro estudio en video</h2>' + player(sv[0], sv[1], "es", big=True)
+    body += f'<div class="notice small"><p>¿Quieres imprimir o guardar el estudio completo (las 4 partes juntas)?</p>{cos_dl(f, "Es un documento largo, de unas 100 páginas.")}</div>'
+    body += f'<p class="more-row">{back}</p></div></section>'
+    write("es", base, "en/resources/", 1, f'{r["t"][0]} – NewFire', r["d"][0], body)
+    # ---- Cada parte ----
+    sback = f'<a class="back" href="{{root}}{base}">← Volver al estudio</a>'
+    for k, pt in enumerate(parts, 1):
+        name = pt["title"].split(". ", 1)[1]
+        fp = f + f"-parte-{k}"
+        b = f'<section class="detail"><div class="wrap narrow">{sback}<p class="eyebrow">{e(r["t"][0])} · Parte {k} de {len(parts)}</p><h1>{e(name)}</h1>'
+        b += f'<div class="notice small"><p>Puedes leer esta parte completa aquí abajo. Si prefieres imprimirla o guardarla, tócala aquí:</p>{cos_dl(fp, "")}</div>'
+        b += f'<article class="study">{cos_blocks(pt["intro"], D["tables"])}{legend()}</article>'
+        toc = "".join(f'<li><a href="#tema-{j}">{e(s["title"])}</a></li>' for j, s in enumerate(pt["sections"], 1))
+        b += f'<nav class="story-toc" aria-label="Temas de esta parte"><h2>Temas de esta parte</h2><ol>{toc}</ol></nav>'
+        b += '<article class="study">'
+        for j, s in enumerate(pt["sections"], 1):
+            b += f'<h2 class="st-h" id="tema-{j}">{e(s["title"])}</h2>'
+            for it in s["items"]:
+                b += (f'<section class="cos-item" id="costumbre-{it["n"]}"><h3 class="st-h2"><span class="cos-n">{it["n"]}.</span> {e(it["t"])} '
+                      f'<span class="tag tag-{it["tag"].lower()}">{TAG_TXT[it["tag"]]}</span></h3>{cos_blocks(it["blocks"], D["tables"])}</section>')
+        b += '</article>'
+        nxt = (big_btn(f'{{root}}{base}parte-{k + 1}/', f"Seguir con la parte {k + 1} →") if k < len(parts)
+               else big_btn(f'{{root}}{base}', "Leer la conclusión del estudio →"))
+        b += f'<div class="notice"><p>Terminaste la parte {k}.</p><div class="dl-row">{nxt}</div></div>'
+        b += '<h2 class="st-h">Las 4 partes del estudio</h2>' + part_cards(k)
+        b += f'<div class="notice small"><p>¿Quieres imprimir esta parte o compartirla?</p>{cos_dl(fp, "")}</div>'
+        b += f'<p class="more-row">{sback}</p></div></section>'
+        write("es", f"{base}parte-{k}/", "en/resources/", 1, f'Parte {k}: {name} – {r["t"][0]} – NewFire',
+              f'{r["t"][0]}, parte {k}: {name}. Costumbres buenas, malas y mixtas en la Biblia.', b)
+
 def big_btn(href, text, kind="flame"):
     return f'<a class="btn btn-{kind}" href="{href}">{text}</a>'
 
@@ -956,6 +1040,9 @@ for lang in ("es", "en"):
     for r in RES:
         st = status(r, lang)
         if st == "hidden": continue
+        if r.get("costumbres"):
+            costumbres_pages(r, back)
+            continue
         if st == "story":
             write(lang, res_path(r, "es"), "en/resources/", 1, f'{r["t"][i(lang)]} – {r["story"]["sub"]} – NewFire', r["d"][i(lang)],
                   story_page(r, lang, back))
