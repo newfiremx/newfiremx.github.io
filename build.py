@@ -595,8 +595,8 @@ def pins_block(lang):
 # NEXUS: serie que viene en 2027. Tráiler en YouTube: pon aquí el id del video PÚBLICO de cada idioma.
 # Mientras "yt" esté vacío se muestra la portada del tráiler con el aviso "muy pronto".
 NEXUS = dict(
- es=dict(yt="", thumb="nexus-trailer-es.jpg", title="NEXUS · La serie", sub="Cristianismo en el siglo 28",
-         kicker="Nueva serie en video · Viene en 2027", vtitle="NEXUS: Se quitó la máscara · Tráiler",
+ es=dict(yt="du5Wbp1tXLg", thumb="nexus-trailer-es.jpg", title="NEXUS · La serie", sub="Cristianismo en el siglo 28",
+         kicker="Nueva serie en video · Viene en 2027", vtitle="NEXUS · Tráiler oficial: El Anticristo en el siglo 28",
          desc=["Siglo 28. NEXUS lo vigila todo, y sin su marca no existes. Quien sigue a Cristo es perseguido, encarcelado, eliminado.",
                "Pero la Palabra sigue viva, y una resistencia se reúne en secreto. ¿Triunfará la Palabra?"]),
  en=dict(yt="", thumb="nexus-trailer-en.jpg", title="NEXUS · The Series", sub="Christianity in the 28th century",
