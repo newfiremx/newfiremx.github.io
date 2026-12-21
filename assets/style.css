@@ -432,3 +432,22 @@ section{padding-block:80px}
 .nexus .vcard figcaption{color:#fff}
 .nexus .vnote{color:#e9e3d8}
 .nx-thumb{width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* Estudio por partes: Las costumbres del pueblo de Dios */
+.cos-parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:24px 0 10px}
+.cos-part{display:flex;flex-direction:column;gap:8px;background:var(--white);border:3px solid var(--line);border-radius:20px;padding:24px;text-decoration:none;color:var(--ink)}
+.cos-part:hover,.cos-part.here{border-color:var(--flame)}
+.cos-pn{font:800 16px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--flame)}
+.cos-pt{font:700 25px/1.25 var(--display)}
+.cos-pc{font-size:19px;color:var(--muted);flex:1}
+.cos-part .btn{margin-top:6px;align-self:flex-start}
+.cos-legend{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 20px}
+.tag{display:inline-block;font:800 17px/1 var(--ui);padding:8px 12px;border-radius:999px;vertical-align:middle;white-space:nowrap}
+.tag-buena{background:#e3f1e3;color:#1f5a22}
+.tag-mala{background:#fbe3e1;color:#8f1d16}
+.tag-mixta{background:#fbefd6;color:#7a4a00}
+.cos-item{border-top:2px solid var(--line);padding-top:6px;margin-top:26px;scroll-margin-top:20px}
+.cos-n{color:var(--flame)}
+.st-table-wrap{overflow-x:auto;margin:10px 0 26px}
+.st-table{width:100%;border-collapse:collapse;font-size:19px;line-height:1.45;background:var(--white)}
+.st-table th,.st-table td{border:2px solid var(--line);padding:12px 14px;text-align:left;vertical-align:top}
+.st-table th{background:var(--paper-2);font-family:var(--ui)}
