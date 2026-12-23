@@ -259,6 +259,12 @@ RES = [
                                    ("yDhGEG0A8VI", "Parte 4"), ("OVdfkryIq38", "Parte 5"), ("DO-Tx62xl4Q", "Parte 6"),
                                    ("VNiJdDLKO2M", "Parte 7")])]),
       videos=dict(es=[], en=[])),
+ dict(slug=("reflexion-salmo-23", "reflection-psalm-23"), cat="reflections",
+      t=("Salmo 23: Jehová es mi pastor", "Psalm 23: The Lord Is My Shepherd"),
+      d=("Una historia de 5 minutos sobre el Pastor que nunca nos deja solos, ni siquiera en el valle.",
+         "A 5-minute story about the Shepherd who never leaves us alone, not even in the valley."),
+      reflection=dict(es=("salmo-23-es", "reflexion-01-salmo-23-es.mp3"), en=("psalm-23-en", "reflection-01-psalm-23-en.mp3")),
+      videos=dict(es=[], en=[])),
  dict(slug=("el-forastero-en-casa-de-zacarias", "the-stranger-in-zechariahs-house"), cat="books", book=True,
       t=("El Forastero en Casa de Zacarías", "The Stranger in Zechariah's House"),
       d=("Novela histórica cristiana de Carlos Rulo. Un joven despierta en Judea, diez años antes de Cristo, a la puerta de Zacarías y Elisabet.",
@@ -647,6 +653,7 @@ EXTRA_VIDEOS = dict(
 CATS = [("study", ("Estudios bíblicos", "Bible Studies"), ("estudios", "studies"), "📖"),
         ("series", ("Series en video", "Video Series"), ("series", "series"), "🎬"),
         ("stories", ("Historias para leer", "Stories to Read"), ("historias", "stories"), "✨"),
+        ("reflections", ("Reflexiones", "Reflections"), ("reflexiones", "reflections"), "🕊️"),
         ("prayer", ("Oración", "Prayer"), ("oracion", "prayer"), "🙏"),
         ("discipleship", ("Discipulado", "Discipleship"), ("discipulado", "discipleship"), "👣"),
         ("evangelism", ("Evangelismo", "Evangelism"), ("evangelismo", "evangelism"), "📣"),
@@ -660,6 +667,7 @@ def i(lang): return 0 if lang == "es" else 1
 def status(r, lang):
     if r.get("only") and r["only"] != lang: return "hidden"
     if r.get("story"): return "story"
+    if r.get("reflection"): return "reflection" if os.path.exists("assets/reflexiones/" + r["reflection"][lang][1]) else "soon"
     if r.get("book"): return "book"
     if r["videos"][lang]: return "video"
     if r.get("files"): return "files"
@@ -776,12 +784,14 @@ def res_card(r, lang, k=None):
              "ask": "Pedir este estudio" if es else "Request this study",
              "files": "Leer el estudio" if es else "Read the study",
              "story": "Leer la historia" if es else "Read the story",
+             "reflection": "Escuchar" if es else "Listen",
              "soon": "Ver detalles" if es else "See details",
              "book": "Ver el libro" if es else "See the book"}[st]
     badge = {"video": (f"▶ {n} video{'s' if n > 1 else ''}"),
              "ask": "✉ " + ("Por correo" if es else "By email"),
              "files": "📖 " + ("Para leer aquí o imprimir" if es else "Read here or print"),
              "story": "📖 " + ("Para leer aquí o imprimir" if es else "Read here or print"),
+             "reflection": "🎧 " + ("Para escuchar · 5 min" if es else "To listen · 5 min"),
              "soon": "Próximamente" if es else "Coming soon",
              "book": "★ " + ("Ya a la venta" if es else "Now available")}[st]
     href = "{root}" + ("recursos/" if es else "resources/") + r["slug"][i(lang)] + "/"
@@ -843,6 +853,22 @@ def story_page(r, lang, back):
         out += (f'<div class="notice small"><p>¿Quieres imprimir esta historia o compartirla?</p>{dl}'
                 f'<p class="dl-help">PDF se abre en casi cualquier teléfono o computadora. Word sirve si tienes Microsoft Word.</p></div>')
     return out + f'<p class="more-row">{back}</p></div></section>'
+
+# ---------------- Reflexiones: Salmos y Proverbios (audio de 5 minutos + texto) ----------------
+# Texto en datos/reflexiones/<data>.json (el mismo guion del Word, sin las pausas). Audio mp3 en assets/reflexiones/.
+def reflection_body(r, lang):
+    es = lang == "es"
+    data, mp3 = r["reflection"][lang]
+    d = json.load(open(os.path.join("datos", "reflexiones", data + ".json"), encoding="utf-8"))
+    out = (f'<div class="refl-audio"><p class="refl-h">🎧 {"Escúchala aquí" if es else "Listen here"}</p>'
+           f'<p>{"Toca el botón ▶ para oírla. Dura unos 5 minutos." if es else "Tap the ▶ button to hear it. It lasts about 5 minutes."}</p>'
+           f'<audio controls preload="metadata" src="{{up}}assets/reflexiones/{mp3}"></audio></div>')
+    out += (f'<div class="refl-phrase"><p class="eyebrow">{"Para llevar hoy contigo" if es else "To carry with you today"}</p>'
+            f'<p class="refl-q">“{e(d["phrase"])}”</p><cite>{e(d["ref"])}</cite></div>')
+    out += f'<h2 class="st-h">{"Si prefieres leerla" if es else "If you would rather read it"}</h2>'
+    out += f'<p class="st-version">{e(d["version"])}</p>'
+    out += '<article class="study refl-text">' + "".join(f'<p>{e(p)}</p>' for p in d["ps"]) + '</article>'
+    return out
 
 # ---------------- Estudio largo por partes: Las costumbres del pueblo de Dios ----------------
 # El texto vive en datos/estudios/costumbres-del-pueblo-de-dios.json (el mismo que genera el Word y el PDF).
@@ -1079,6 +1105,8 @@ for lang in ("es", "en"):
                 body += f'<h2 class="st-h">{"Sigue aprendiendo: mira nuestro estudio en video" if es else "Keep learning: watch our video study"}</h2>' + player(sv[0], sv[1], lang, big=True)
             body += (f'<div class="notice small"><p>{"¿Quieres imprimir este estudio o compartirlo?" if es else "Would you like to print this study or share it?"}</p>{dl}'
                      f'<p class="dl-help">{"PDF se abre en casi cualquier teléfono o computadora. Word sirve si tienes Microsoft Word." if es else "PDF opens on almost any phone or computer. Word is for those who have Microsoft Word."}</p></div>')
+        elif st == "reflection":
+            body += reflection_body(r, lang)
         elif st == "ask":
             body += (f'<div class="notice"><p>{"Este es un estudio escrito. Escríbenos y con gusto te lo enviamos por correo, sin costo." if es else "This is a written study. Write to us and we will gladly send it to you by email, free of charge."}</p>'
                      f'{big_btn(R + contact_s + "?asunto=resources", ("✉ Pedir este estudio" if es else "✉ Request this study"))}</div>')
